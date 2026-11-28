@@ -1,0 +1,26 @@
+{%- comment -%}
+  Safe Relative URL Snippet
+  Outputs `url` only when it is a same-origin relative path, and nothing otherwise.
+
+  For urls a VISITOR can write - a cart item's url is session data, and the session
+  endpoints accept a cross-site POST. Escaping alone does not make such a url safe:
+  `javascript:` has no characters to escape, and `//host`, `/\host` and `/<tab>/host`
+  all resolve off-site, because browsers strip tab and newline before resolving.
+
+  Every `slice` passes an explicit length: this engine's `slice` with no length returns
+  the rest of the string. `url_encode` runs only once the first character is known to be
+  `/`, because it raises on an array or an object with no string form. The caller must still `| escape` the result.
+
+  Usage:
+    {%- capture item_link -%}{%- render 'safe-relative-url', url: item.url -%}{%- endcapture -%}
+    {%- if item_link != blank -%}<a href="{{ item_link | escape }}">…</a>{%- endif -%}
+
+  Mirrors `atlas.safeRelativeUrl()` in assets/atlas.js.
+{%- endcomment -%}
+{%- assign url_first = url | slice: 0, 1 -%}
+{%- if url_first == '/' -%}
+  {%- assign url_second = url | slice: 1, 1 | url_encode -%}
+  {%- if url_second != '%2F' and url_second != '%5C' and url_second != '%09' and url_second != '%0A' and url_second != '%0D' -%}
+    {{- url -}}
+  {%- endif -%}
+{%- endif -%}

@@ -1,0 +1,25 @@
+{%- comment -%}
+  pagination.liquid
+  Previous / page N of M / Next links for a `{% paginate %}` block (the changelog, the search page, any listing).
+  Nothing renders when there is one page. Link URLs come from the engine's paginate object (they keep the query, e.g. the
+  search terms and data list) and are escaped.
+
+  Usage, inside {% paginate ... %}: {%- render 'pagination', paginate: paginate -%}
+{%- endcomment -%}
+{%- if paginate.pages > 1 -%}
+  <nav class="atlas-pagination" aria-label="{{ 'general.pagination.label' | t }}">
+    {%- if paginate.previous -%}
+      <a class="atlas-button atlas-button--secondary atlas-pagination__previous" href="{{ paginate.previous.url | escape }}" rel="prev">
+        {%- render 'icon', icon: 'arrow-left' -%}
+        <span>{{ 'general.pagination.previous' | t }}</span>
+      </a>
+    {%- endif -%}
+    <span class="atlas-pagination__status">{{ 'general.pagination.page' | t }} {{ paginate.current_page | times: 1 }} / {{ paginate.pages | times: 1 }}</span>
+    {%- if paginate.next -%}
+      <a class="atlas-button atlas-button--secondary atlas-pagination__next" href="{{ paginate.next.url | escape }}" rel="next">
+        <span>{{ 'general.pagination.next' | t }}</span>
+        {%- render 'icon', icon: 'arrow-right' -%}
+      </a>
+    {%- endif -%}
+  </nav>
+{%- endif -%}

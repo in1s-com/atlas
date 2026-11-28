@@ -1,0 +1,214 @@
+{%- comment -%}
+  header.liquid
+  The sticky top bar: the drawer button (under 1024px), the brand (logo with an optional dark-mode variant, the site
+  name, a version badge), the header menu, the search trigger, an optional GitHub link (the GitHub address of Theme
+  settings > Social, shown when `show_github` is on), the mode toggle and the language switcher.
+
+  It also holds the documentation drawer for screens under 1024px: the sidebar (snippets/docs-sidebar, the theme's
+  `sidebar_menu`) inside a modal panel that assets/atlas.js opens, traps focus in, and closes on Escape, the scrim, a
+  link or the close button. The drawer copy prints the sidebar's URL-to-group map once per page (`print_nav_map`).
+
+  Without scripts: the drawer opens as the `:target` of a plain link and the search trigger is a link to the search
+  page (both in <noscript>); the mode toggle is hidden (`data-atlas-js`).
+
+  The search trigger only announces intent: assets/atlas.js turns a click (or Cmd/Ctrl+K) into the cancelable
+  `atlas:searchopen` event that the search overlay answers; with no overlay, it goes to the search page.
+{%- endcomment -%}
+{%- liquid
+  assign header_links = section.settings.menu.links
+  assign sidebar_links = settings.sidebar_menu.links
+  assign has_drawer = false
+  if sidebar_links != blank
+    assign has_drawer = true
+  endif
+  assign version_label = section.settings.version_label | strip
+  assign search_label = section.settings.search_label | strip
+  if search_label == blank
+    assign search_label = 'sections.header.search_label' | t
+  endif
+  assign logo_height = section.settings.logo_height | default: 28 | times: 1
+-%}
+<header class="atlas-topbar" style="--atlas-logo-height: {{ logo_height }}px;" {{ section.in1s_attributes }}>
+  <div class="atlas-topbar__start">
+    {%- if has_drawer -%}
+      <button type="button" class="atlas-icon-button atlas-icon-button--bordered atlas-topbar__menu" data-atlas-js data-atlas-drawer-open aria-controls="atlas-drawer" aria-expanded="false" aria-label="{{ 'accessibility.open_menu' | t }}">
+        {%- render 'icon', icon: 'menu' -%}
+      </button>
+      <noscript>
+        <a class="atlas-icon-button atlas-icon-button--bordered atlas-topbar__menu" href="#atlas-drawer" aria-label="{{ 'accessibility.open_menu' | t }}">
+          {%- render 'icon', icon: 'menu' -%}
+        </a>
+      </noscript>
+    {%- endif -%}
+    <a class="atlas-brand" href="{{ routes.root_url | escape }}">
+      {%- render 'site-logo', logo: section.settings.logo, logo_dark: section.settings.logo_dark, show_name: section.settings.show_site_name, image_class: 'atlas-brand__logo', sizes: '200px', loading: 'eager' -%}
+    </a>
+    {%- if section.settings.show_version and version_label != blank -%}
+      <span class="atlas-badge atlas-badge--version" data-setting-id="version_label" data-setting-type="text">{{ version_label | escape }}</span>
+    {%- endif -%}
+  </div>
+
+  <div class="atlas-topbar__end">
+    {%- if header_links != blank -%}
+      <nav class="atlas-topbar__nav" aria-label="{{ 'accessibility.site_navigation' | t }}">
+        <ul class="atlas-topbar__links" role="list">
+          {%- for link in header_links -%}
+            <li><a class="atlas-topbar__link" href="{{ link.url | escape }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    {%- if section.settings.show_search -%}
+      <button type="button" class="atlas-search-trigger" data-atlas-js data-atlas-search-open aria-keyshortcuts="Meta+K Control+K" aria-label="{{ search_label | escape }}">
+        {%- render 'icon', icon: 'search' -%}
+        <span class="atlas-search-trigger__label" data-setting-id="search_label" data-setting-type="text">{{ search_label | escape }}</span>
+        <kbd class="atlas-kbd atlas-search-trigger__kbd" data-atlas-shortcut aria-hidden="true">⌘K</kbd>
+      </button>
+      <noscript>
+        <a class="atlas-search-trigger" href="{{ routes.search_url | escape }}" aria-label="{{ search_label | escape }}">
+          {%- render 'icon', icon: 'search' -%}
+          <span class="atlas-search-trigger__label">{{ search_label | escape }}</span>
+        </a>
+      </noscript>
+    {%- endif -%}
+
+    {%- if section.settings.show_github and settings.social_github != blank -%}
+      <a class="atlas-icon-button atlas-header-github" href="{{ settings.social_github | escape }}" target="_blank" rel="noopener" aria-label="{{ 'accessibility.social.github' | t }}">
+        {%- render 'icon', icon: 'github' -%}
+      </a>
+    {%- endif -%}
+
+    {%- if section.settings.show_mode_toggle -%}
+      {%- if settings.default_mode == 'dark' -%}
+        {%- assign toggle_label = 'accessibility.mode_to_light' | t -%}
+      {%- else -%}
+        {%- assign toggle_label = 'accessibility.mode_to_dark' | t -%}
+      {%- endif -%}
+      <button type="button" class="atlas-icon-button atlas-mode-toggle" data-atlas-js data-atlas-mode-toggle aria-label="{{ toggle_label }}" data-label-to-light="{{ 'accessibility.mode_to_light' | t }}" data-label-to-dark="{{ 'accessibility.mode_to_dark' | t }}">
+        {%- render 'icon', icon: 'sun', class: 'atlas-mode-toggle__sun' -%}
+        {%- render 'icon', icon: 'moon', class: 'atlas-mode-toggle__moon' -%}
+      </button>
+    {%- endif -%}
+
+    {%- render 'language-switcher' -%}
+  </div>
+
+  {%- if has_drawer -%}
+    <div class="atlas-drawer" id="atlas-drawer" data-atlas-drawer>
+      <div class="atlas-drawer__scrim" data-atlas-drawer-close></div>
+      <div class="atlas-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="atlas-drawer-title" tabindex="-1">
+        <div class="atlas-drawer__head">
+          <p class="atlas-drawer__title atlas-label" id="atlas-drawer-title">{{ 'general.documentation' | t }}</p>
+          <button type="button" class="atlas-icon-button atlas-icon-button--bordered" data-atlas-js data-atlas-drawer-close aria-label="{{ 'accessibility.close_menu' | t }}">
+            {%- render 'icon', icon: 'close' -%}
+          </button>
+          <noscript>
+            <a class="atlas-icon-button atlas-icon-button--bordered" href="#" aria-label="{{ 'accessibility.close_menu' | t }}">
+              {%- render 'icon', icon: 'close' -%}
+            </a>
+          </noscript>
+        </div>
+        <div class="atlas-drawer__body">
+          {%- render 'docs-sidebar', id_prefix: 'atlas-drawer', print_nav_map: true -%}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+</header>
+
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "tag": "div",
+  "class": "atlas-topbar-section",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:sections.header.settings.logo.label",
+      "info": "t:sections.header.settings.logo.info"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_dark",
+      "label": "t:sections.header.settings.logo_dark.label",
+      "info": "t:sections.header.settings.logo_dark.info"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "min": 20,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 28,
+      "label": "t:sections.header.settings.logo_height.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_site_name",
+      "default": true,
+      "label": "t:sections.header.settings.show_site_name.label",
+      "info": "t:sections.header.settings.show_site_name.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_version",
+      "default": true,
+      "label": "t:sections.header.settings.show_version.label"
+    },
+    {
+      "type": "text",
+      "id": "version_label",
+      "default": "v1.0.0",
+      "label": "t:sections.header.settings.version_label.label",
+      "info": "t:sections.header.settings.version_label.info"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "docs-header",
+      "label": "t:sections.header.settings.menu.label",
+      "info": "t:sections.header.settings.menu.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "default": true,
+      "label": "t:sections.header.settings.show_search.label"
+    },
+    {
+      "type": "text",
+      "id": "search_label",
+      "default": "Search docs",
+      "label": "t:sections.header.settings.search_label.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mode_toggle",
+      "default": true,
+      "label": "t:sections.header.settings.show_mode_toggle.label",
+      "info": "t:sections.header.settings.show_mode_toggle.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_github",
+      "default": false,
+      "label": "t:sections.header.settings.show_github.label",
+      "info": "t:sections.header.settings.show_github.info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.header.presets.preset_1"
+    }
+  ]
+}
+{% endschema %}

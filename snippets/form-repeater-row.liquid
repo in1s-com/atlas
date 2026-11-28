@@ -1,0 +1,44 @@
+{% comment %}
+  Repeater Row Snippet
+  Usage: {% render 'form-repeater-row', field: field, row: 0 %}
+
+  One row of a repeater form field. `form-fields` renders it once per starting row AND once inside the
+  repeater's <template>, which the add button clones - so a row's markup, and its escaping, live here only.
+
+  Params:
+    field - the repeater field
+    row   - the row index written into the input names. PASSED IN, never read from `forloop`: render does
+            not isolate scope in this engine, so a `forloop` here would be the CALLER's loop, and the
+            template copy would silently take the index of the field loop around it.
+    condition_disabled - `disabled data-condition-disabled` when the server resolved the repeater hidden, else
+            blank. PASSED EXPLICITLY for the same reason: the <template> copy passes `''`,
+            and would otherwise inherit the caller's value.
+    row_data - the row's posted cells keyed by sub-field id (`field.rows`, a failed submit's re-render), else nil.
+            PASSED EXPLICITLY, `nil` for the <template> copy, for the same reason.
+{% endcomment %}
+<div class="form-field__repeater-row" data-repeater-row>
+  {% for sub_field in field.sub_fields %}
+    <div class="form-field__repeater-cell">
+      {%- comment -%}
+        A header or paragraph is text, as at the top level: it collects nothing, so it renders no input (the server
+        would drop the value while the condition script counted it).
+      {%- endcomment -%}
+      {% if sub_field.type == 'header' %}
+        <h4 class="form-field__header">{{ sub_field.label | escape }}</h4>
+      {% elsif sub_field.type == 'paragraph' %}
+        <p class="form-field__paragraph">{{ sub_field.info | default: sub_field.label | escape }}</p>
+      {% else %}
+        <label class="form-field__label form-field__label--sub">{{ sub_field.label | escape }}</label>
+        <input
+          type="{{ sub_field.html_type | default: 'text' }}"
+          name="{{ field.name }}[{{ row }}][{{ sub_field.id }}]"
+          {{ condition_disabled }}
+          class="form-field__input"
+          {% if sub_field.html_type == 'checkbox' %}value="1"{% endif %}
+          {% if sub_field.html_type == 'checkbox' %}{% if row_data[sub_field.id] %}checked{% endif %}{% elsif row_data and sub_field.html_type != 'file' %}value="{{ row_data[sub_field.id] | escape }}"{% endif %}
+        />
+      {% endif %}
+    </div>
+  {% endfor %}
+  <button type="button" class="form-field__repeater-remove" data-repeater-remove>{{ 'forms.remove_row' | t }}</button>
+</div>

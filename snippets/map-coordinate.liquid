@@ -1,0 +1,23 @@
+{%- comment -%}
+  A coordinate in degrees as plain decimal text with six places (`map`): `value`, moved by `plus` or `minus` when given.
+  Never in scientific notation, which a float prints for a small number (`1.0E-5`) and a map address would not read.
+{%- endcomment -%}
+{%- liquid
+  assign coordinate = value | times: 1.0
+  if plus != blank
+    assign coordinate = coordinate | plus: plus
+  endif
+  if minus != blank
+    assign coordinate = coordinate | minus: minus
+  endif
+  assign micro = coordinate | times: 1000000 | round
+  assign sign = ''
+  if micro < 0
+    assign sign = '-'
+    assign micro = micro | times: -1
+  endif
+  assign whole = micro | divided_by: 1000000 | floor
+  assign fraction = micro | modulo: 1000000 | round | plus: 1000000 | append: ''
+  assign fraction = fraction | slice: 1, 6
+-%}
+{{ sign }}{{ whole }}.{{ fraction }}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+{%- liquid
+  assign default_mode = settings.default_mode | default: 'light'
+  assign served_mode = 'light'
+  if default_mode == 'dark'
+    assign served_mode = 'dark'
+  endif
+-%}
+<html lang="{{ request.locale.iso_code | default: 'en' }}" dir="{{ request.locale.text_direction | default: 'ltr' }}" data-mode="{{ served_mode }}" data-mode-default="{{ default_mode | escape }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="{{ settings.color_schemes.first.settings.background | default: '#ffffff' }}">
+  <meta name="color-scheme" content="light dark">
+  {%- unless template == '404' -%}
+    <link rel="canonical" href="{{ canonical_url | escape }}">
+  {%- endunless -%}
+
+  {%- if settings.favicon != blank -%}
+    <link rel="icon" href="{{ settings.favicon | image_url: width: 32 }}" sizes="32x32">
+    <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180 }}">
+  {%- endif -%}
+
+  {%- render 'meta-tags' -%}
+
+  <title>
+    {{ page_title | escape }}
+    {%- unless page_title contains shop.name %} - {{ shop.name | escape }}{% endunless -%}
+  </title>
+
+  {%- render 'font-stylesheets' -%}
+
+  {{ content_for_header }}
+
+  {%- render 'structured-data' -%}
+
+  {%- render 'theme-styles' -%}
+  {%- render 'head-script' -%}
+
+  {{ 'atlas.css' | asset_url | stylesheet_tag }}
+  {{ 'atlas-doc.css' | asset_url | stylesheet_tag }}
+  {{ 'atlas-site.css' | asset_url | stylesheet_tag }}
+
+  {%- if settings.custom_css != blank -%}
+    <style>{{ settings.custom_css }}</style>
+  {%- endif -%}
+</head>
+
+<body class="atlas-body template-{{ template | replace: '.', '-' }}{% if is_editing %} is-editing{% endif %}" data-atlas-search-url="{{ routes.search_url | escape }}">
+  <a class="atlas-skip-link" href="#main-content">{{ 'accessibility.skip_to_content' | t }}</a>
+
+  {% sections 'header-group' %}
+
+  {%- comment -%}
+    The documentation shell: the sidebar column and the main column on every page, so the sidebar never
+    disappears between a doc, the landing, the changelog or the 404. A page that wants an "On this page" column draws
+    it inside its own section (main-doc). The sidebar column is left out when the sidebar menu has no links.
+    `content-for-layout` on <main> is the theme editor's hook: a section added in the editor is inserted there.
+  {%- endcomment -%}
+  {%- liquid
+    assign shell_has_sidebar = false
+    if settings.sidebar_menu.links != blank
+      assign shell_has_sidebar = true
+    endif
+  -%}
+  <div class="atlas-shell{% unless shell_has_sidebar %} atlas-shell--no-sidebar{% endunless %}">
+    {%- if shell_has_sidebar -%}
+      <div class="atlas-shell__sidebar">
+        {%- render 'docs-sidebar', id_prefix: 'atlas-rail', print_nav_map: false -%}
+      </div>
+    {%- endif -%}
+    <main id="main-content" class="atlas-main atlas-shell__main content-for-layout" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+  </div>
+
+  {% sections 'footer-group' %}
+  {%- render 'search-overlay', search_list: settings.search_list -%}
+
+  <div class="atlas-visually-hidden" role="status" aria-live="polite" data-atlas-status></div>
+
+  <script src="{{ 'atlas.js' | asset_url }}" defer="defer"></script>
+  {%- comment -%}
+    The doc components (assets/atlas-doc.js) read their visible strings from this tag, translated here; they load the
+    syntax highlighter from data-atlas-highlight-src only when a page holds a code block, and draw Mermaid diagrams
+    only when the theme setting render_diagrams is on (data-atlas-diagrams).
+  {%- endcomment -%}
+  <script src="{{ 'atlas-doc.js' | asset_url }}" defer="defer"
+    data-atlas-highlight-src="{{ 'highlight.min.js' | asset_url }}"
+    {%- if settings.render_diagrams %} data-atlas-diagrams{% endif %}
+    data-label-copy="{{ 'docs.code.copy' | t }}"
+    data-label-copied="{{ 'docs.code.copied' | t }}"
+    data-label-copy-code="{{ 'docs.code.copy_code' | t }}"
+    data-label-code-copied="{{ 'docs.code.code_copied' | t }}"
+    data-label-tabs="{{ 'docs.code.tabs' | t }}"
+    data-label-files="{{ 'docs.code.files' | t }}"
+    data-label-terminal="{{ 'docs.code.terminal' | t }}"
+    data-label-added="{{ 'docs.code.added' | t }}"
+    data-label-removed="{{ 'docs.code.removed' | t }}"
+    data-label-anchor="{{ 'docs.anchor.label' | t }}"
+    data-label-link-copied="{{ 'docs.anchor.copied' | t }}"
+    data-label-zoom="{{ 'docs.figure.zoom' | t }}"
+    data-label-zoom-hint="{{ 'docs.figure.zoom_hint' | t }}"
+    data-label-close="{{ 'general.close' | t }}"
+    data-label-diagram="{{ 'docs.diagram.label' | t }}"></script>
+  <script src="{{ 'atlas-site.js' | asset_url }}" defer="defer"></script>
+</body>
+</html>

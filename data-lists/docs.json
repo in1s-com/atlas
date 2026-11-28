@@ -1,0 +1,108 @@
+{
+  "handle": "docs",
+  "name": "Docs",
+  "description": "Documentation pages, written in Markdown",
+  "route_prefix": "docs",
+  "page_config": "entry_only",
+  "default_sort_field": null,
+  "default_sort_direction": "asc",
+  "entries_per_page": 50,
+  "fields": [
+    {
+      "id": "description",
+      "type": "textarea",
+      "label": "Description",
+      "required": false,
+      "translatable": true,
+      "filterable": false,
+      "placeholder": "One or two sentences under the title, also used as the page description"
+    },
+    {
+      "id": "body",
+      "type": "textarea",
+      "label": "Body (Markdown)",
+      "required": false,
+      "translatable": true,
+      "filterable": false,
+      "placeholder": "Write the page in Markdown"
+    },
+    {
+      "id": "badge",
+      "type": "text",
+      "label": "Badge",
+      "required": false,
+      "translatable": true,
+      "filterable": false,
+      "placeholder": "For example New or Beta"
+    },
+    {
+      "id": "updated",
+      "type": "date",
+      "label": "Last reviewed",
+      "required": false,
+      "translatable": false,
+      "filterable": false
+    },
+    {
+      "id": "hide_toc",
+      "type": "checkbox",
+      "label": "Hide the contents",
+      "required": false,
+      "translatable": false,
+      "filterable": false
+    },
+    {
+      "id": "hide_feedback",
+      "type": "checkbox",
+      "label": "Hide the feedback box",
+      "required": false,
+      "translatable": false,
+      "filterable": false
+    },
+    {
+      "id": "hide_pager",
+      "type": "checkbox",
+      "label": "Hide the previous and next links",
+      "required": false,
+      "translatable": false,
+      "filterable": false
+    },
+    {
+      "id": "hide_copy",
+      "type": "checkbox",
+      "label": "Hide Copy page",
+      "required": false,
+      "translatable": false,
+      "filterable": false
+    },
+    {
+      "id": "wide",
+      "type": "checkbox",
+      "label": "Wide page (no contents column)",
+      "required": false,
+      "translatable": false,
+      "filterable": false
+    }
+  ],
+  "seed_entries": [
+    {
+      "title": "Introduction",
+      "is_published": true,
+      "data": {
+        "description": "What your product does, how these docs are organised, and where to start.",
+        "body": "Welcome to the documentation for your product. These pages explain what it does, how to set it up and how to get the most out of it, from your first project to a production release.\n\n## What you can do\n\nYour product brings the work your team does every day into one place. You can:\n\n- create **projects** and invite the people who work on them;\n- connect the tools you already use, so updates arrive where you expect them;\n- publish changes safely, with a preview of every change before it goes live.\n\n> [!NOTE]\n> New to the product? Read this page first, then follow the [Quick start](/docs/quick-start). Together they take about fifteen minutes.\n\n## How the docs are organised\n\nThe sidebar groups the pages by what you are trying to do. Each page starts with a short summary, and the **On this page** list shows its sections. Use `kbd:Ctrl` `kbd:K` (or `kbd:⌘` `kbd:K` on a Mac) to search every page.\n\n| Section | Read it when you want to |\n|---|---|\n| `Getting started` | Install the tools and publish a first project. |\n| `Reference` | Look up an option, a limit or a release note. |\n\n## Getting there\n\n> [!STEPS] row\n> 1. **Create an account**\n>\n>    Sign up in the dashboard. A free account is enough to follow every guide.\n>\n> 2. **Follow the quick start**\n>\n>    Install the command-line tool and create your first project.\n>\n> 3. **Publish**\n>\n>    Preview the result, then publish it to your own address.\n\n## Where to go next\n\n> [!CARDS]\n> - [Quick start](/docs/quick-start) — Install the tools and publish a first project in ten minutes.\n> - [Changelog](/changelog) — See what changed in each release, newest first.\n\n> [!TIP] Stuck on something?\n> Every page ends with a **Was this page helpful?** box. Your answer tells us which pages to improve first.\n",
+        "updated": "2026-11-14"
+      }
+    },
+    {
+      "title": "Quick start",
+      "is_published": true,
+      "data": {
+        "description": "Install the tools, create a project and make your first request in about ten minutes.",
+        "body": "This guide takes you from an empty folder to a published project. Every block on this page is plain Markdown, so you can open it in the editor and copy any pattern you need for your own pages.\n\n## Before you begin\n\nYou need:\n\n- an account with access to the dashboard;\n- a terminal, with Node.js 20 or later installed;\n- about ten minutes.\n\n> [!NOTE]\n> The commands below work on macOS, Linux and Windows. Where the shells differ, the tabs show each one.\n\n## Install the command-line tool\n\nInstall the tool once, globally:\n\n```sh\n$ npm install --global @your-product/cli\n```\n\nCheck that it works, then sign in. Lines that start with `$` are commands; the others show what the tool prints.\n\n```sh\n$ your-product --version\n1.4.0\n$ your-product login\nOpening your browser to sign you in…\nSigned in.\n```\n\n> [!TIP]\n> Press `kbd:Ctrl` `kbd:C` at any time to stop a running command.\n\n## Create a project\n\n> [!STEPS]\n> 1. **Start the project**\n>\n>    Run `your-product init` in an empty folder. It asks for a name and writes a starter configuration.\n>\n> 2. **Add your API key**\n>\n>    Copy the key from **Settings › API keys** in the dashboard into the configuration file.\n>\n> 3. **Run it locally**\n>\n>    Start the development server with `your-product dev`. It reloads whenever you save a file.\n\nThe configuration lives in one file at the project's root. The highlighted lines are the two you change most often:\n\n```json title=\"your-product.config.json\" {3-4}\n{\n  \"name\": \"my-project\",\n  \"region\": \"eu-west\",\n  \"apiKey\": \"${API_KEY}\",\n  \"features\": [\"search\", \"analytics\"]\n}\n```\n\n### What the folder holds\n\n```tree title=\"Project structure\" ins={5}\nmy-project/\n  content/\n    introduction.md\n    quick-start.md\n    api-reference.md  # added in this guide\n  public/\n    logo.svg\n  your-product.config.json\n```\n\n> [!IMPORTANT] Keep the key out of version control\n> The starter configuration reads the key from the `API_KEY` environment variable, so the file itself is safe to commit.\n\n## Make your first request\n\nPick your language once: every example on every page follows your choice.\n\n```sh tab=\"cURL\"\ncurl https://api.example.com/v1/projects \\\n  --header \"Authorization: Bearer $API_KEY\"\n```\n\n```js tab=\"Node.js\"\nconst response = await fetch('https://api.example.com/v1/projects', {\n  headers: { Authorization: `Bearer ${process.env.API_KEY}` },\n});\nconst projects = await response.json();\nconsole.log(projects.length);\n```\n\n```python tab=\"Python\"\nimport os\nimport requests\n\nresponse = requests.get(\n    \"https://api.example.com/v1/projects\",\n    headers={\"Authorization\": f\"Bearer {os.environ['API_KEY']}\"},\n)\nprint(len(response.json()))\n```\n\n### The request options\n\n`url` *string* **required**\n: The address to call. A relative address resolves against the project's base URL.\n\n`method` *\"GET\" | \"POST\" | \"PUT\" | \"DELETE\"* *default \"GET\"*\n: The HTTP method.\n\n`timeout` *number* *default 30*\n: Seconds to wait for an answer before giving up.\n\n## Turn on previews\n\nPreviews build every change at its own address before it goes live. Turning them on is a one-line change:\n\n```diff lang=\"json\" title=\"your-product.config.json\"\n {\n   \"name\": \"my-project\",\n   \"region\": \"eu-west\",\n   \"apiKey\": \"${API_KEY}\",\n-  \"features\": [\"search\", \"analytics\"]\n+  \"features\": [\"search\", \"analytics\"],\n+  \"previews\": true\n }\n```\n\n> [!WARNING]\n> A preview uses the same API key as the live project. Anyone with a preview's address can see it, so share it with care.\n\nHere is how a change moves from your editor to your readers:\n\n```mermaid\nflowchart LR\n  A[Write] --> B[Preview]\n  B --> C{Approved?}\n  C -- Yes --> D[Publish]\n  C -- No --> A\n```\n\n## Configuration options\n\n| Option | Type | Default | What it does |\n|---|---|---|---|\n| `name` | string | — | The project's name, shown in the dashboard. |\n| `region` | string | `\"us-east\"` | Where the project's data is stored. |\n| `previews` | boolean | `false` | Builds a preview for every change. |\n| `features` | string[] | `[]` | Optional features to turn on. |\n\nChanging the region moves the project's data, which can take a few minutes for a large project.[^region]\n\n> [!CAUTION]\n> Deleting a project removes its pages, its previews and its history. It cannot be undone.\n\n## Glossary\n\nProject\n: A folder of pages and settings that publishes to one address.\n\nEnvironment\n: A copy of a project with its own settings, such as *staging* or *production*.\n\n## Troubleshooting\n\n> [!DETAILS] The tool says it cannot find my configuration\n> Run the command from the project's root folder, the one that holds `your-product.config.json`, or pass its path with `--config`.\n\n> [!DETAILS] The first build takes longer than the next ones\n> The first build downloads every dependency and fills the cache. Later builds reuse the cache, so they usually finish in seconds.\n\n[^region]: The project stays available while its data moves; changes saved during the move are applied once it finishes.\n",
+        "badge": "New",
+        "updated": "2026-11-14"
+      }
+    }
+  ]
+}

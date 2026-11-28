@@ -1,0 +1,24 @@
+{%- comment -%}
+  docs-sidebar-links.liquid
+  One level of the documentation navigation: a list of links, each with its own children drawn by this same snippet
+  one level deeper (a menu is at most 5 levels deep, so the recursion stops at depth 5). Levels below a group's own
+  list (depth 3 and deeper) are indented with a rule. Rendered by docs-sidebar only.
+
+  Params (all passed explicitly): links (this level's links), depth (2 for a group's own list), labelled_by (the id of
+  the group label naming the list, or '').
+
+  SCOPE NOTE: `render` shares variables with its caller here, and the recursive call below writes the same names, so
+  the next depth is computed from this level's `depth` immediately before each call rather than once at the top
+  (a value assigned once would be overwritten by the inner call before the next sibling's).
+{%- endcomment -%}
+<ul class="atlas-sidebar__list{% if depth > 2 %} atlas-sidebar__list--nested{% endif %}" role="list"{% if labelled_by != blank %} aria-labelledby="{{ labelled_by }}"{% endif %}>
+  {%- for link in links -%}
+    <li class="atlas-sidebar__item">
+      <a class="atlas-sidebar__link" href="{{ link.url | escape }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+      {%- if link.links != blank and depth < 5 -%}
+        {%- assign atlas_sidebar_next_depth = depth | plus: 1 -%}
+        {%- render 'docs-sidebar-links', links: link.links, depth: atlas_sidebar_next_depth, labelled_by: '' -%}
+      {%- endif -%}
+    </li>
+  {%- endfor -%}
+</ul>

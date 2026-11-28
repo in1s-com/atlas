@@ -1,0 +1,22 @@
+{
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "show_copyright": true,
+        "small_print": "Documentation, guides and reference.",
+        "menu": "docs-footer",
+        "show_social": true,
+        "show_built_with": true,
+        "built_with_text": "These docs are built with in1s.",
+        "built_with_link_label": "Create your own site",
+        "built_with_link": "https://in1s.com/",
+        "surface": "page"
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

@@ -1,0 +1,183 @@
+{%- comment -%}
+  footer.liquid
+  One row under a rule: the small print on the start side; the footer menu and the social profiles (theme settings) on
+  the end side. Under 640px the small print takes its own line and the links wrap beneath it. Last, on a line of its
+  own: what the site is built with and a link to the builder (`show_built_with`); text and link each hide when empty.
+{%- endcomment -%}
+{%- liquid
+  assign footer_links = section.settings.menu.links
+  assign small_print = section.settings.small_print | strip
+  assign has_social = false
+  if section.settings.show_social
+    if settings.social_github != blank or settings.social_twitter != blank or settings.social_discord != blank or settings.social_youtube != blank or settings.social_linkedin != blank
+      assign has_social = true
+    endif
+  endif
+  assign built_with_text = section.settings.built_with_text | strip
+  assign built_with_label = section.settings.built_with_link_label | strip
+  assign built_with_has_link = false
+  if built_with_label != blank and section.settings.built_with_link != blank
+    assign built_with_has_link = true
+  endif
+  assign show_built_with = false
+  if section.settings.show_built_with
+    if built_with_text != blank or built_with_has_link
+      assign show_built_with = true
+    endif
+  endif
+-%}
+<footer class="atlas-footer atlas-surface--{{ section.settings.surface | default: 'page' }}" {{ section.in1s_attributes }}>
+  <div class="atlas-footer__inner">
+    <p class="atlas-footer__text">
+      {%- if section.settings.show_copyright -%}
+        <span>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</span>
+        {%- if small_print != blank %} <span aria-hidden="true">·</span> {% endif -%}
+      {%- endif -%}
+      {%- if small_print != blank -%}
+        <span data-setting-id="small_print" data-setting-type="text">{{ small_print | escape }}</span>
+      {%- endif -%}
+    </p>
+
+    {%- if footer_links != blank or has_social -%}
+      <div class="atlas-footer__end">
+        {%- if footer_links != blank -%}
+          <nav class="atlas-footer__nav" aria-label="{{ 'accessibility.footer_navigation' | t }}">
+            <ul class="atlas-footer__links" role="list">
+              {%- for link in footer_links -%}
+                <li><a class="atlas-footer__link" href="{{ link.url | escape }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+              {%- endfor -%}
+            </ul>
+          </nav>
+        {%- endif -%}
+        {%- if has_social -%}
+          <nav class="atlas-footer__social" aria-label="{{ 'accessibility.social_navigation' | t }}">
+            <ul class="atlas-footer__links atlas-footer__links--icons" role="list">
+              {%- if settings.social_github != blank -%}
+                <li><a class="atlas-icon-button" href="{{ settings.social_github | escape }}" target="_blank" rel="noopener" aria-label="{{ 'accessibility.social.github' | t }}">{%- render 'icon', icon: 'github' -%}</a></li>
+              {%- endif -%}
+              {%- if settings.social_twitter != blank -%}
+                <li><a class="atlas-icon-button" href="{{ settings.social_twitter | escape }}" target="_blank" rel="noopener" aria-label="{{ 'accessibility.social.twitter' | t }}">{%- render 'icon', icon: 'x' -%}</a></li>
+              {%- endif -%}
+              {%- if settings.social_discord != blank -%}
+                <li><a class="atlas-icon-button" href="{{ settings.social_discord | escape }}" target="_blank" rel="noopener" aria-label="{{ 'accessibility.social.discord' | t }}">{%- render 'icon', icon: 'discord' -%}</a></li>
+              {%- endif -%}
+              {%- if settings.social_youtube != blank -%}
+                <li><a class="atlas-icon-button" href="{{ settings.social_youtube | escape }}" target="_blank" rel="noopener" aria-label="{{ 'accessibility.social.youtube' | t }}">{%- render 'icon', icon: 'youtube' -%}</a></li>
+              {%- endif -%}
+              {%- if settings.social_linkedin != blank -%}
+                <li><a class="atlas-icon-button" href="{{ settings.social_linkedin | escape }}" target="_blank" rel="noopener" aria-label="{{ 'accessibility.social.linkedin' | t }}">{%- render 'icon', icon: 'linkedin' -%}</a></li>
+              {%- endif -%}
+            </ul>
+          </nav>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if show_built_with -%}
+      <p class="atlas-footer__text atlas-footer__built">
+        {%- if built_with_text != blank -%}<span data-setting-id="built_with_text" data-setting-type="text">{{ built_with_text | escape }}</span>{%- endif -%}
+        {%- if built_with_has_link -%}{% if built_with_text != blank %} {% endif %}<a class="atlas-footer__link atlas-footer__built-link" href="{{ section.settings.built_with_link | escape }}" data-setting-id="built_with_link_label" data-setting-type="text">{{ built_with_label | escape }}{%- render 'icon', icon: 'arrow-right' -%}</a>{%- endif -%}
+      </p>
+    {%- endif -%}
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "t:sections.footer.name",
+  "tag": "div",
+  "class": "atlas-footer-section",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_copyright",
+      "default": true,
+      "label": "t:sections.footer.settings.show_copyright.label",
+      "info": "t:sections.footer.settings.show_copyright.info"
+    },
+    {
+      "type": "text",
+      "id": "small_print",
+      "default": "Documentation, guides and reference.",
+      "label": "t:sections.footer.settings.small_print.label",
+      "info": "t:sections.footer.settings.small_print.info"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "docs-footer",
+      "label": "t:sections.footer.settings.menu.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "default": true,
+      "label": "t:sections.footer.settings.show_social.label",
+      "info": "t:sections.footer.settings.show_social.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_built_with",
+      "default": true,
+      "label": "t:sections.footer.settings.show_built_with.label",
+      "info": "t:sections.footer.settings.show_built_with.info"
+    },
+    {
+      "type": "text",
+      "id": "built_with_text",
+      "default": "These docs are built with in1s.",
+      "label": "t:sections.footer.settings.built_with_text.label",
+      "info": "t:sections.footer.settings.built_with_text.info"
+    },
+    {
+      "type": "text",
+      "id": "built_with_link_label",
+      "default": "Create your own site",
+      "label": "t:sections.footer.settings.built_with_link_label.label",
+      "info": "t:sections.footer.settings.built_with_link_label.info"
+    },
+    {
+      "type": "url",
+      "id": "built_with_link",
+      "default": "https://in1s.com/",
+      "label": "t:sections.footer.settings.built_with_link.label"
+    },
+    {
+      "type": "select",
+      "id": "surface",
+      "default": "page",
+      "label": "t:sections.all.surface.label",
+      "info": "t:sections.all.surface.info",
+      "options": [
+        {
+          "value": "page",
+          "label": "t:sections.all.surface.options__1.label"
+        },
+        {
+          "value": "surface",
+          "label": "t:sections.all.surface.options__2.label"
+        },
+        {
+          "value": "accent",
+          "label": "t:sections.all.surface.options__3.label"
+        },
+        {
+          "value": "inverse",
+          "label": "t:sections.all.surface.options__4.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.footer.presets.preset_1"
+    }
+  ]
+}
+{% endschema %}

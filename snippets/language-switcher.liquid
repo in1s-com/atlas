@@ -1,0 +1,43 @@
+{%- comment -%}
+  Language switcher.
+
+  Rendered from the header rather than declared as a section: a switcher belongs on every page, and it takes no
+  settings, which is the other thing a section is for.
+
+  A native select rather than a custom dropdown: the browser owns keyboard access, screen-reader semantics and RTL
+  rendering, and the control needs JavaScript only to be convenient. The noscript submit is the no-JS path; with
+  scripts, assets/atlas.js applies a choice when it is made, except the change some browsers fire while a visitor
+  arrows through the closed list, so arrowing never reloads the page (WCAG 3.2.2); Enter applies it. No inline
+  handler, so a strict CSP allows it. This is the
+  localization form shape the platform reads: a form around an input named language_code.
+
+  Options are labelled with endonym_name, the language's own name, because the person who needs a switcher is the one
+  who cannot read the current language. Nothing renders on a single-locale site.
+
+  NOTE FOR EDITORS: everything inside this comment must be PARSEABLE Liquid; an unbalanced tag here is a parse error that
+  removes the whole header silently.
+{%- endcomment -%}
+
+{%- if localization.available_languages.size > 1 -%}
+  <div class="atlas-language">
+    {%- form 'localization' -%}
+      <label class="atlas-visually-hidden" for="atlas-language-select">{{ 'accessibility.language' | t }}</label>
+      <select
+        id="atlas-language-select"
+        name="language_code"
+        class="atlas-language__select"
+        data-atlas-language
+      >
+        {%- for language in localization.available_languages -%}
+          <option
+            value="{{ language.iso_code }}"
+            {%- if language.iso_code == localization.language.iso_code %} selected{% endif -%}
+          >{{ language.endonym_name }}</option>
+        {%- endfor -%}
+      </select>
+      <noscript>
+        <button type="submit" class="atlas-button atlas-button--secondary atlas-button--sm">{{ 'accessibility.language_change' | t }}</button>
+      </noscript>
+    {%- endform -%}
+  </div>
+{%- endif -%}

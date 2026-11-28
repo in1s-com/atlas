@@ -1,0 +1,55 @@
+{%- comment -%}
+  icon.liquid
+  The theme's inline icon set: 24x24 outline drawings, stroke 1.5, in the current text colour, always decorative
+  (`aria-hidden`); the control that holds one carries the accessible name. Size comes from CSS (`.atlas-icon`, 1.25em by
+  default; set `--atlas-icon-size` on a parent to change it).
+
+  Names: menu, close, search, sun, moon, chevron-down, chevron-right, chevron-left, arrow-right, arrow-left, copy, check,
+  link, external, github, x (alias twitter), discord, youtube, linkedin, info, warning, alert, lightbulb, file, folder,
+  terminal, hash, print. An unknown name prints nothing.
+
+  Directional icons (chevron-right, chevron-left, arrow-right, arrow-left) mirror in right-to-left pages.
+
+  Usage: {%- render 'icon', icon: 'search' -%}  or  {%- render 'icon', icon: 'chevron-down', class: 'atlas-caret' -%}
+{%- endcomment -%}
+{%- capture icon_body -%}
+  {%- case icon -%}
+    {%- when 'menu' -%}<path d="M4 7h16M4 12h16M4 17h16"/>
+    {%- when 'close' -%}<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>
+    {%- when 'search' -%}<circle cx="10.75" cy="10.75" r="6.25"/><path d="M15.5 15.5 20 20"/>
+    {%- when 'sun' -%}<circle cx="12" cy="12" r="3.75"/><path d="M12 2.75v2M12 19.25v2M2.75 12h2M19.25 12h2M5.46 5.46l1.42 1.42M17.12 17.12l1.42 1.42M5.46 18.54l1.42-1.42M17.12 6.88l1.42-1.42"/>
+    {%- when 'moon' -%}<path d="M19.5 14.25A7.5 7.5 0 0 1 9.75 4.5a7.75 7.75 0 1 0 9.75 9.75z"/>
+    {%- when 'chevron-down' -%}<path d="m6.5 9.25 5.5 5.5 5.5-5.5"/>
+    {%- when 'chevron-right' -%}<path d="m9.25 6.5 5.5 5.5-5.5 5.5"/>
+    {%- when 'chevron-left' -%}<path d="m14.75 6.5-5.5 5.5 5.5 5.5"/>
+    {%- when 'arrow-right' -%}<path d="M4.75 12h14.5M13.5 6.25 19.25 12l-5.75 5.75"/>
+    {%- when 'arrow-left' -%}<path d="M19.25 12H4.75M10.5 6.25 4.75 12l5.75 5.75"/>
+    {%- when 'copy' -%}<rect x="8.75" y="8.75" width="11.5" height="11.5" rx="2"/><path d="M15.25 8.75v-2a2 2 0 0 0-2-2h-6.5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h2"/>
+    {%- when 'check' -%}<path d="m5 12.75 4.25 4.25L19 7.25"/>
+    {%- when 'link' -%}<path d="M10.25 13.75a3.75 3.75 0 0 0 5.3 0l3-3a3.75 3.75 0 0 0-5.3-5.3l-1.15 1.15"/><path d="M13.75 10.25a3.75 3.75 0 0 0-5.3 0l-3 3a3.75 3.75 0 0 0 5.3 5.3l1.15-1.15"/>
+    {%- when 'external' -%}<path d="M13.75 4.75h5.5v5.5M19.25 4.75l-8.5 8.5"/><path d="M17.25 13.75v4a1.5 1.5 0 0 1-1.5 1.5h-9.5a1.5 1.5 0 0 1-1.5-1.5v-9.5a1.5 1.5 0 0 1 1.5-1.5h4"/>
+    {%- when 'github' -%}<path d="M9.25 19.25c-3.5 1-3.75-1.75-5.5-2.25"/><path d="M14.75 21.25v-3.4c0-.9.1-1.3-.45-1.85 2.6-.3 5.2-1.3 5.2-5.65a4.4 4.4 0 0 0-1.2-3.05 4.1 4.1 0 0 0-.1-3.05s-1-.3-3.3 1.25a11.3 11.3 0 0 0-5.8 0C6.8 3.95 5.8 4.25 5.8 4.25a4.1 4.1 0 0 0-.1 3.05 4.4 4.4 0 0 0-1.2 3.05c0 4.35 2.6 5.35 5.2 5.65-.55.55-.55 1.1-.45 1.85v3.4"/>
+    {%- when 'x', 'twitter' -%}<path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor" stroke="none"/>
+    {%- when 'discord' -%}<path d="M8.75 6.1a15 15 0 0 1 6.5 0M7.25 17.1a14 14 0 0 0 9.5 0"/><path d="M9 5.5c-1.6.3-3 .9-4.25 1.75-1.75 2.75-2.4 5.6-2 8.75a12.6 12.6 0 0 0 4.1 2.1l1-1.75M15 5.5c1.6.3 3 .9 4.25 1.75 1.75 2.75 2.4 5.6 2 8.75a12.6 12.6 0 0 1-4.1 2.1l-1-1.75"/><circle cx="9.25" cy="12.25" r="1.25"/><circle cx="14.75" cy="12.25" r="1.25"/>
+    {%- when 'youtube' -%}<rect x="2.75" y="5.75" width="18.5" height="12.5" rx="3.5"/><path d="M10.25 9.5v5l4.25-2.5z"/>
+    {%- when 'linkedin' -%}<rect x="3.25" y="3.25" width="17.5" height="17.5" rx="3"/><path d="M7.75 10.5v6M7.75 7.5v.01M11.5 16.5v-6M11.5 13.25a2.5 2.5 0 0 1 5 0v3.25"/>
+    {%- when 'info' -%}<circle cx="12" cy="12" r="8.75"/><path d="M12 11v5.25M12 7.75v.01"/>
+    {%- when 'warning' -%}<path d="M10.4 4.5 3.1 17.25a1.85 1.85 0 0 0 1.6 2.75h14.6a1.85 1.85 0 0 0 1.6-2.75L13.6 4.5a1.85 1.85 0 0 0-3.2 0z"/><path d="M12 9.5v4.25M12 16.75v.01"/>
+    {%- when 'alert' -%}<path d="M8.4 3.25h7.2l5.15 5.15v7.2l-5.15 5.15H8.4l-5.15-5.15V8.4z"/><path d="M12 7.75v5.25M12 16.25v.01"/>
+    {%- when 'lightbulb' -%}<path d="M9.25 17.75h5.5M10.25 20.75h3.5"/><path d="M12 3.25a5.75 5.75 0 0 0-3.4 10.4c.65.5 1.15 1.25 1.15 2.1v.25h4.5v-.25c0-.85.5-1.6 1.15-2.1A5.75 5.75 0 0 0 12 3.25z"/>
+    {%- when 'file' -%}<path d="M13.75 3.25H7a1.75 1.75 0 0 0-1.75 1.75v14A1.75 1.75 0 0 0 7 20.75h10A1.75 1.75 0 0 0 18.75 19V8.25z"/><path d="M13.75 3.25v5h5M8.75 12.75h6.5M8.75 16.25h4.5"/>
+    {%- when 'folder' -%}<path d="M3.25 7A1.75 1.75 0 0 1 5 5.25h4.1l2 2.5H19A1.75 1.75 0 0 1 20.75 9.5V17A1.75 1.75 0 0 1 19 18.75H5A1.75 1.75 0 0 1 3.25 17z"/>
+    {%- when 'terminal' -%}<rect x="3.25" y="4.25" width="17.5" height="15.5" rx="2"/><path d="m7.25 9.25 3 2.75-3 2.75M12.5 15h4.25"/>
+    {%- when 'hash' -%}<path d="M4.75 9h15M4.25 15h15M10.25 4.25l-2 15.5M15.75 4.25l-2 15.5"/>
+    {%- when 'print' -%}<path d="M7.25 8.75v-5.5h9.5v5.5M7.25 17.25H5A1.75 1.75 0 0 1 3.25 15.5v-5A1.75 1.75 0 0 1 5 8.75h14a1.75 1.75 0 0 1 1.75 1.75v5A1.75 1.75 0 0 1 19 17.25h-2.25"/><rect x="7.25" y="13.75" width="9.5" height="7" rx="1"/>
+  {%- endcase -%}
+{%- endcapture -%}
+{%- if icon_body != blank -%}
+  {%- liquid
+    assign icon_flip = ''
+    if icon == 'chevron-right' or icon == 'chevron-left' or icon == 'arrow-right' or icon == 'arrow-left'
+      assign icon_flip = ' atlas-icon--flip-rtl'
+    endif
+  -%}
+  <svg class="atlas-icon atlas-icon--{{ icon }}{{ icon_flip }}{% if class != blank %} {{ class }}{% endif %}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ icon_body }}</svg>
+{%- endif -%}

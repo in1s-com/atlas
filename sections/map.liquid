@@ -1,0 +1,170 @@
+{%- comment -%}
+  A map of one place on OpenStreetMap: no API key, no tracking script. Privacy first: by default nothing is loaded from
+  OpenStreetMap until the visitor asks ("Show map"), and the link to the map works without the script. The latitude and
+  longitude must be digits with at most a sign and a point, and are checked against their ranges before they reach the frame's address,
+  so a setting can only ever point the frame at a place on openstreetmap.org; with no usable coordinates the section
+  shows the address and a search link instead of a map. The span shown follows the zoom (360 degrees halved per level).
+{%- endcomment -%}
+{%- liquid
+  assign map_lat_text = section.settings.latitude | default: '' | strip
+  assign map_lon_text = section.settings.longitude | default: '' | strip
+  # A coordinate is digits with at most a sign and a point: anything else (a word, `1e5`) is no coordinate, and the
+  # section falls back to the address.
+  assign map_lat_chars = map_lat_text | remove: '-' | remove: '+' | remove: '.'
+  assign map_lon_chars = map_lon_text | remove: '-' | remove: '+' | remove: '.'
+  assign map_lat_rest = map_lat_chars | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+  assign map_lon_rest = map_lon_chars | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+  assign map_has_point = false
+  if map_lat_chars != blank and map_lon_chars != blank and map_lat_rest == blank and map_lon_rest == blank
+    assign map_lat = map_lat_text | times: 1.0
+    assign map_lon = map_lon_text | times: 1.0
+    if map_lat >= -90 and map_lat <= 90 and map_lon >= -180 and map_lon <= 180
+      assign map_has_point = true
+    endif
+  endif
+  assign map_zoom = section.settings.zoom | default: 15 | times: 1 | at_least: 3 | at_most: 18
+  assign map_span = 360.0
+  for i in (1..map_zoom)
+    assign map_span = map_span | divided_by: 2.0
+  endfor
+  assign map_half_lat = map_span | divided_by: 2.0
+  assign map_height = section.settings.height | default: 360 | times: 1 | at_least: 200 | at_most: 720
+-%}
+<section class="atlas-section map-embed" style="--atlas-pt: {{ section.settings.padding_top | default: 0 | times: 1 }}px; --atlas-pb: {{ section.settings.padding_bottom | default: 0 | times: 1 }}px;" {{ section.in1s_attributes }}>
+  <div class="atlas-container atlas-container--wide">
+    {%- if section.settings.heading != blank -%}<h2 class="map-embed__title" data-setting-id="heading" data-setting-type="text">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    {%- if section.settings.address != blank -%}<p class="map-embed__address" data-setting-id="address" data-setting-type="textarea">{{ section.settings.address | escape | newline_to_br }}</p>{%- endif -%}
+    {%- if map_has_point -%}
+      {%- comment -%} Every number as plain decimal text (`map-coordinate`): a float prints `1.0E-5` otherwise. {%- endcomment -%}
+      {%- capture map_lat_s -%}{%- render 'map-coordinate', value: map_lat -%}{%- endcapture -%}
+      {%- capture map_lon_s -%}{%- render 'map-coordinate', value: map_lon -%}{%- endcapture -%}
+      {%- capture map_west -%}{%- render 'map-coordinate', value: map_lon, minus: map_span -%}{%- endcapture -%}
+      {%- capture map_east -%}{%- render 'map-coordinate', value: map_lon, plus: map_span -%}{%- endcapture -%}
+      {%- capture map_south -%}{%- render 'map-coordinate', value: map_lat, minus: map_half_lat -%}{%- endcapture -%}
+      {%- capture map_north -%}{%- render 'map-coordinate', value: map_lat, plus: map_half_lat -%}{%- endcapture -%}
+      {%- capture map_src -%}https://www.openstreetmap.org/export/embed.html?bbox={{ map_west }}%2C{{ map_south }}%2C{{ map_east }}%2C{{ map_north }}&layer=mapnik&marker={{ map_lat_s }}%2C{{ map_lon_s }}{%- endcapture -%}
+      {%- capture map_link -%}https://www.openstreetmap.org/?mlat={{ map_lat_s }}&mlon={{ map_lon_s }}#map={{ map_zoom }}/{{ map_lat_s }}/{{ map_lon_s }}{%- endcapture -%}
+      <div class="map-embed__frame" style="--map-h: {{ map_height }}px;" data-map-frame data-map-src="{{ map_src | escape }}" data-map-title="{{ 'sections.map.frame_title' | t }}">
+        {%- if section.settings.load == 'immediately' -%}
+          <iframe src="{{ map_src | escape }}" title="{{ 'sections.map.frame_title' | t }}" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+        {%- else -%}
+          <div class="map-embed__facade">
+            <p>{{ 'sections.map.privacy' | t }}</p>
+            <button type="button" class="atlas-button atlas-button--primary" data-map-load>{{ 'sections.map.show_map' | t }}</button>
+          </div>
+        {%- endif -%}
+      </div>
+      <p class="map-embed__link"><a href="{{ map_link | escape }}" target="_blank" rel="noopener">{{ 'sections.map.open_map' | t }}</a></p>
+      <script>
+        (function () {
+          var frame = document.currentScript && document.currentScript.parentElement.querySelector('[data-map-frame]');
+          var button = frame && frame.querySelector('[data-map-load]');
+          if (!button) return;
+          button.addEventListener('click', function () {
+            var iframe = document.createElement('iframe');
+            iframe.src = frame.getAttribute('data-map-src');
+            iframe.title = frame.getAttribute('data-map-title');
+            iframe.setAttribute('referrerpolicy', 'no-referrer');
+            iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+            frame.replaceChildren(iframe);
+            iframe.focus();
+          });
+        })();
+      </script>
+    {%- elsif section.settings.address != blank -%}
+      <p class="map-embed__link"><a href="https://www.openstreetmap.org/search?query={{ section.settings.address | url_encode | escape }}" target="_blank" rel="noopener">{{ 'sections.map.find_address' | t }}</a></p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.map.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Find us",
+      "label": "t:sections.map.settings.heading.label"
+    },
+    {
+      "type": "textarea",
+      "id": "address",
+      "label": "t:sections.map.settings.address.label",
+      "info": "t:sections.map.settings.address.info"
+    },
+    {
+      "type": "text",
+      "id": "latitude",
+      "label": "t:sections.map.settings.latitude.label",
+      "info": "t:sections.map.settings.latitude.info"
+    },
+    {
+      "type": "text",
+      "id": "longitude",
+      "label": "t:sections.map.settings.longitude.label"
+    },
+    {
+      "type": "range",
+      "id": "zoom",
+      "min": 3,
+      "max": 18,
+      "step": 1,
+      "default": 15,
+      "label": "t:sections.map.settings.zoom.label"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "min": 200,
+      "max": 720,
+      "step": 20,
+      "unit": "px",
+      "default": 360,
+      "label": "t:sections.map.settings.height.label"
+    },
+    {
+      "type": "select",
+      "id": "load",
+      "default": "on_click",
+      "label": "t:sections.map.settings.load.label",
+      "info": "t:sections.map.settings.load.info",
+      "options": [
+        {
+          "value": "on_click",
+          "label": "t:sections.map.settings.load.options__1.label"
+        },
+        {
+          "value": "immediately",
+          "label": "t:sections.map.settings.load.options__2.label"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 40,
+      "label": "t:sections.map.settings.padding_top.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 80,
+      "label": "t:sections.map.settings.padding_bottom.label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.map.name"
+    }
+  ]
+}
+{% endschema %}

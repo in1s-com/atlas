@@ -1,0 +1,257 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "eyebrow": "Documentation for your product",
+        "show_dot": true,
+        "heading": "Docs your readers actually <em>finish</em>.",
+        "text": "Guides, references and release notes in one place: a grouped sidebar, search on every page, and pages your team writes in plain Markdown.",
+        "primary_label": "Get started",
+        "primary_link": "in1s://data-lists/docs/introduction",
+        "secondary_label": "What's included",
+        "secondary_link": "in1s://data-lists/docs/quick-start"
+      }
+    },
+    "stats": {
+      "type": "stat-tiles",
+      "settings": {
+        "count_up": true,
+        "duration": 1200
+      },
+      "blocks": {
+        "s1": {
+          "type": "stat",
+          "settings": {
+            "value": 40,
+            "suffix": "+",
+            "label": "Guides",
+            "detail": "From first steps to advanced setups"
+          }
+        },
+        "s2": {
+          "type": "stat",
+          "settings": {
+            "value": 100,
+            "label": "Reference pages",
+            "detail": "One per option, kept current"
+          }
+        },
+        "s3": {
+          "type": "stat",
+          "settings": {
+            "value": 3,
+            "label": "Code languages",
+            "detail": "Every example in cURL, Node.js and Python"
+          }
+        },
+        "s4": {
+          "type": "stat",
+          "settings": {
+            "value": 10,
+            "prefix": "~",
+            "suffix": " min",
+            "label": "To a first result",
+            "detail": "With the quick start"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ]
+    },
+    "showcase": {
+      "type": "feature-showcase",
+      "settings": {
+        "heading": "Try the features. Don't read about them.",
+        "text": "Every panel below is the real component, rendered from Markdown."
+      },
+      "blocks": {
+        "callouts": {
+          "type": "tab",
+          "settings": {
+            "title": "Callouts",
+            "body": "Four kinds of callout, for the things a reader would otherwise learn the hard way.\n\n> [!NOTE] Note\n> Context that helps, but is not required to succeed.\n\n> [!TIP] Tip\n> A shorter way to do something the page already explains.\n\n> [!WARNING] Rotating a key revokes the old one\n> Clients still using the old key fail on their next request. Deploy the new key first, then rotate.\n\n> [!CAUTION] Deleting a project cannot be undone\n> Its keys, logs and settings are removed with it. Export anything you need first."
+          }
+        },
+        "code": {
+          "type": "tab",
+          "settings": {
+            "title": "Code tabs",
+            "body": "Write one example in every language your readers use. Their choice of tab follows them down the page.\n\n```sh tab=\"cURL\"\ncurl https://api.example.com/v1/projects \\\n  -H \"Authorization: Bearer $API_KEY\"\n```\n\n```js tab=\"Node\" title=\"list-projects.js\" {3}\nconst response = await fetch('https://api.example.com/v1/projects', {\n  headers: { Authorization: `Bearer ${process.env.API_KEY}` },\n});\nconst projects = await response.json();\n```\n\n```python tab=\"Python\" title=\"list_projects.py\" {4}\nimport os\nimport requests\n\nheaders = {\"Authorization\": f\"Bearer {os.environ['API_KEY']}\"}\nprojects = requests.get(\"https://api.example.com/v1/projects\", headers=headers).json()\n```"
+          }
+        },
+        "steps": {
+          "type": "tab",
+          "settings": {
+            "title": "Steps",
+            "body": "Numbered steps for anything a reader does in order.\n\n> [!STEPS]\n> 1. **Create an account**\n>\n>    Sign up, then open your dashboard.\n> 2. **Make an API key**\n>\n>    Name it after the place it will run, so you can rotate it later.\n> 3. **Send your first request**\n>\n>    Follow the quick start: it takes about ten minutes."
+          }
+        },
+        "reference": {
+          "type": "tab",
+          "settings": {
+            "title": "Reference",
+            "body": "A parameter list for every option: its name, its type and what it does.\n\n`project` `string`\n: The project's id, from its settings page. Required.\n\n`limit` `number`\n: How many results to return, from 1 to 100. Defaults to 20.\n\n`include_archived` `boolean`\n: Also return archived projects. Defaults to `false`."
+          }
+        },
+        "cards": {
+          "type": "tab",
+          "settings": {
+            "title": "Cards",
+            "body": "Cards point readers to the next page worth reading.\n\n> [!CARDS]\n> - [Introduction](/docs/introduction) — What the product does, and who these docs are for.\n> - [Quick start](/docs/quick-start) — From nothing to a working setup in ten minutes.\n> - [Changelog](/changelog) — What changed in each release."
+          }
+        }
+      },
+      "block_order": [
+        "callouts",
+        "code",
+        "steps",
+        "reference",
+        "cards"
+      ]
+    },
+    "cards": {
+      "type": "card-grid",
+      "settings": {
+        "columns": "3"
+      },
+      "blocks": {
+        "c1": {
+          "type": "card",
+          "settings": {
+            "title": "Introduction",
+            "text": "What the product does, and who these docs are for.",
+            "link": "in1s://data-lists/docs/introduction"
+          }
+        },
+        "c2": {
+          "type": "card",
+          "settings": {
+            "title": "Quick start",
+            "text": "From nothing to a working setup in ten minutes.",
+            "link": "in1s://data-lists/docs/quick-start"
+          }
+        },
+        "c3": {
+          "type": "card",
+          "settings": {
+            "title": "Changelog",
+            "text": "What changed in each release, newest first.",
+            "link": "in1s://data-lists/changelog"
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    "features": {
+      "type": "feature-list",
+      "settings": {
+        "heading": "Also included",
+        "columns": "3"
+      },
+      "blocks": {
+        "f1": {
+          "type": "feature",
+          "settings": {
+            "title": "Search",
+            "detail": "on every page, with a keyboard shortcut"
+          }
+        },
+        "f2": {
+          "type": "feature",
+          "settings": {
+            "title": "Dark mode",
+            "detail": "follows the reader's device, or their choice"
+          }
+        },
+        "f3": {
+          "type": "feature",
+          "settings": {
+            "title": "Code tabs",
+            "detail": "one example, many languages"
+          }
+        },
+        "f4": {
+          "type": "feature",
+          "settings": {
+            "title": "On this page",
+            "detail": "contents that follow the reader"
+          }
+        },
+        "f5": {
+          "type": "feature",
+          "settings": {
+            "title": "Page feedback",
+            "detail": "a helpful-or-not vote on every page"
+          }
+        },
+        "f6": {
+          "type": "feature",
+          "settings": {
+            "title": "Copy page",
+            "detail": "as Markdown, ready for an assistant"
+          }
+        },
+        "f7": {
+          "type": "feature",
+          "settings": {
+            "title": "Mobile menu",
+            "detail": "the whole sidebar on small screens"
+          }
+        },
+        "f8": {
+          "type": "feature",
+          "settings": {
+            "title": "Print layout",
+            "detail": "clean pages on paper and in PDF"
+          }
+        },
+        "f9": {
+          "type": "feature",
+          "settings": {
+            "title": "Search engines",
+            "detail": "structured data, social cards and a sitemap"
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "f6",
+        "f7",
+        "f8",
+        "f9"
+      ]
+    },
+    "cta": {
+      "type": "cta-band",
+      "settings": {
+        "heading": "Start with the quick start.",
+        "text": "Five minutes from now you can have a working setup, and the rest of these docs will make more sense.",
+        "primary_label": "Get started",
+        "primary_link": "in1s://data-lists/docs/quick-start",
+        "secondary_label": "Contact us",
+        "secondary_link": "in1s://data-lists/pages/contact"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "stats",
+    "showcase",
+    "cards",
+    "features",
+    "cta"
+  ]
+}

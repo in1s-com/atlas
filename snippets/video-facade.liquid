@@ -1,0 +1,7 @@
+{%- comment -%}
+  A video link's press-to-load facade: the cover when one is given, else a plain frame, and a play button, with the
+  player kept in a <template> (inert) and a <noscript> copy. Nothing asks YouTube or Vimeo for anything until the
+  press; assets/atlas-site.js swaps the player in. Used by a video link field (entry-field).
+  Usage: render 'video-facade', player: video_player, cover: cover_image_tag
+{%- endcomment -%}
+<div class="atlas-video-facade" data-video-facade>{{ cover }}<button type="button" class="atlas-video-facade__play" data-video-play aria-label="{{ 'accessibility.play_video' | t }}"></button><template data-video-player>{{ player }}</template><noscript>{{ player }}</noscript></div>

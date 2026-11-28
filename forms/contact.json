@@ -1,0 +1,51 @@
+{
+  "handle": "contact",
+  "name": {
+    "en": "Contact"
+  },
+  "description": {
+    "en": "Lets readers ask a question or report a problem with the docs."
+  },
+  "fields": [
+    {
+      "id": "name",
+      "type": "text",
+      "label": {
+        "en": "Name"
+      },
+      "required": true,
+      "placeholder": {
+        "en": "Your name"
+      }
+    },
+    {
+      "id": "email",
+      "type": "email",
+      "label": {
+        "en": "Email"
+      },
+      "required": true,
+      "placeholder": {
+        "en": "you@example.com"
+      }
+    },
+    {
+      "id": "message",
+      "type": "textarea",
+      "label": {
+        "en": "Message"
+      },
+      "required": true,
+      "placeholder": {
+        "en": "What can we help with?"
+      }
+    }
+  ],
+  "success_message": {
+    "en": "Thank you. Your message has been sent, and we will reply by email."
+  },
+  "submit_label": {
+    "en": "Send message"
+  },
+  "captcha_enabled": true
+}

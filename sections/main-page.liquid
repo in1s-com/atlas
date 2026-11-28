@@ -1,0 +1,191 @@
+{%- comment -%}
+  main-page.liquid
+  A plain page in the reading column: the title (the entry's, else the route's, else the page title), an optional
+  "Updated" line, and the entry's body field.
+
+  Generic over lists: `content_field` names the entry field to print ("content" for the pages list) and `format` says
+  how: "richtext" prints it through `field_html` (the platform's sanitised rich text, links resolved), "markdown"
+  through the `markdown` filter (safe on any input). The body prints under the title, or where a `field` block naming
+  the content field sits (with the block's `show_label`), and not at all for a visitor when that block is hidden. The
+  entry's other fields follow, drawn by `snippets/entry-field.liquid`: a `field` block places one, and every field no
+  block names follows in the list's order. On a route page there is no entry, so only the title shows; add sections
+  under it to build the page.
+{%- endcomment -%}
+{%- liquid
+  assign padding_top = section.settings.padding_top | default: 0 | times: 1
+  assign padding_bottom = section.settings.padding_bottom | default: 0 | times: 1
+  assign page_content_field = section.settings.content_field | default: 'content'
+  assign page_content_needle = ',' | append: page_content_field | append: ','
+  assign page_heading = entry.title | default: route.title | default: page_title
+  assign page_body = nil
+  if entry
+    assign page_body = entry[page_content_field]
+  endif
+-%}
+{%- comment -%} The fields a `field` block names, a hidden block's included (`section.hidden_blocks`, a visitor's), so a placed or hidden field is not printed again among the others. {%- endcomment -%}
+{%- assign placed = ',' -%}
+{%- for b in section.blocks -%}{%- if b.type == 'field' -%}{%- assign placed = placed | append: b.settings.field | append: ',' -%}{%- endif -%}{%- endfor -%}
+{%- for b in section.hidden_blocks -%}{%- if b.type == 'field' -%}{%- assign placed = placed | append: b.settings.field | append: ',' -%}{%- endif -%}{%- endfor -%}
+{%- capture page_body_html -%}
+  {%- if page_body != blank -%}
+    {%- if section.settings.format == 'markdown' -%}{{ page_body | markdown }}{%- else -%}{{ page_body | field_html: entry, page_content_field }}{%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+<div class="atlas-section atlas-page-section" style="--atlas-pt: {{ padding_top }}px; --atlas-pb: {{ padding_bottom }}px;" {{ section.in1s_attributes }}>
+  <article class="atlas-article atlas-page">
+    {%- if section.settings.show_title and page_heading != blank -%}
+      <header class="atlas-page__head">
+        <h1 class="atlas-title">{{ page_heading | escape }}</h1>
+        {%- if section.settings.show_updated and entry.updated_at != blank -%}
+          <p class="atlas-page__meta">{{ 'sections.main-page.updated' | t }} <time datetime="{{ entry.updated_at | date: '%Y-%m-%d' }}">{{ entry.updated_at | date: '%d %b %Y' }}</time></p>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+    {%- if page_body != blank -%}
+      {%- unless placed contains page_content_needle -%}<div class="atlas-prose">{{ page_body_html }}</div>{%- endunless -%}
+    {%- endif -%}
+    {%- if entry -%}
+      {%- comment -%} The entry's own fields: each `field` block where the owner put it (the body included), then every field no block names, in the list's order. {%- endcomment -%}
+      {%- capture entry_fields -%}
+        {%- for b in section.blocks -%}
+          {%- if b.type == 'field' and b.settings.field != blank -%}
+            {%- assign placed_field = entry.data_list.fields | where: 'id', b.settings.field | first -%}
+            {%- if placed_field and placed_field.id == page_content_field -%}
+              {%- if page_body != blank -%}
+                <div class="atlas-entry-field atlas-entry-field--{{ placed_field.type | escape }} atlas-prose" data-field="{{ page_content_field | escape }}" {{ b.in1s_attributes }}>
+                  {%- if b.settings.show_label -%}<p class="atlas-entry-field__label">{{ placed_field.label | escape }}</p>{%- endif -%}
+                  {{- page_body_html -}}
+                </div>
+              {%- endif -%}
+            {%- elsif placed_field -%}
+              {%- render 'entry-field', entry: entry, field: placed_field, show_label: b.settings.show_label, attributes: b.in1s_attributes -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- for f in entry.data_list.fields -%}
+          {%- assign needle = ',' | append: f.id | append: ',' -%}
+          {%- unless placed contains needle or f.id == page_content_field -%}{%- render 'entry-field', entry: entry, field: f, show_label: false -%}{%- endunless -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if entry_fields != blank -%}<div class="atlas-entry-fields">{{ entry_fields }}</div>{%- endif -%}
+    {%- endif -%}
+  </article>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main-page.name",
+  "tag": "div",
+  "class": "atlas-section-wrap",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_title",
+      "default": true,
+      "label": "t:sections.main-page.settings.show_title.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_updated",
+      "default": false,
+      "label": "t:sections.main-page.settings.show_updated.label"
+    },
+    {
+      "type": "text",
+      "id": "content_field",
+      "default": "content",
+      "label": "t:sections.main-page.settings.content_field.label",
+      "info": "t:sections.main-page.settings.content_field.info"
+    },
+    {
+      "type": "select",
+      "id": "format",
+      "default": "richtext",
+      "label": "t:sections.main-page.settings.format.label",
+      "options": [
+        {
+          "value": "richtext",
+          "label": "t:sections.main-page.settings.format.options__1.label"
+        },
+        {
+          "value": "markdown",
+          "label": "t:sections.main-page.settings.format.options__2.label"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.layout.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "label": "t:sections.all.padding_top.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 48,
+      "label": "t:sections.all.padding_bottom.label"
+    }
+  ],
+  "max_blocks": 200,
+  "blocks": [
+    {
+      "type": "field",
+      "name": "t:blocks.field.name",
+      "settings": [
+        {
+          "type": "field_mapping",
+          "id": "field",
+          "data_source": "data_source",
+          "label": "t:blocks.field.settings.field.label",
+          "field_types": [
+            "text",
+            "textarea",
+            "richtext",
+            "html",
+            "number",
+            "range",
+            "select",
+            "radio",
+            "checkbox",
+            "checkbox_group",
+            "color",
+            "date",
+            "url",
+            "image_picker",
+            "video",
+            "video_url",
+            "font_picker",
+            "liquid",
+            "reference",
+            "structure"
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "show_label",
+          "default": false,
+          "label": "t:blocks.field.settings.show_label.label"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

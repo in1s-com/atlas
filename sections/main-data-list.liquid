@@ -1,0 +1,139 @@
+{%- comment -%}
+  main-data-list.liquid
+  The generic listing of any Data List with no listing template of its own: the list's title (or an override), an
+  optional lede, then its entries as a linked list (title, and a description from the field `description_field`
+  maps), one page at a time. `data_source` may point the section at another list; by default it is the page's own.
+  An entry of a list with no entry pages has no URL and renders as plain text. Rule 12: one paginated query per page.
+{%- endcomment -%}
+{%- liquid
+  assign padding_top = section.settings.padding_top | default: 0 | times: 1
+  assign padding_bottom = section.settings.padding_bottom | default: 0 | times: 1
+  assign listing = section.settings.data_source | default: data_list
+  assign listing_field = section.settings.description_field
+-%}
+{%- comment -%} An unset description_field takes the list's first text field; the types mirror this schema's description_field field_types. {%- endcomment -%}
+{%- if listing_field == blank -%}
+  {%- assign listing_text_types = ',textarea,richtext,text,' -%}
+  {%- for list_field in listing.fields -%}
+    {%- assign list_field_needle = ',' | append: list_field.type | append: ',' -%}
+    {%- if listing_field == blank and listing_text_types contains list_field_needle -%}{%- assign listing_field = list_field.id -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+<div class="atlas-section atlas-listing-section" style="--atlas-pt: {{ padding_top }}px; --atlas-pb: {{ padding_bottom }}px;" {{ section.in1s_attributes }}>
+  <div class="atlas-article">
+    {%- if section.settings.show_title and listing -%}
+      <header class="atlas-listing__head">
+        <h1 class="atlas-title">
+          {%- if section.settings.heading_override != blank -%}
+            <span data-setting-id="heading_override" data-setting-type="text">{{ section.settings.heading_override | escape }}</span>
+          {%- else -%}
+            {{ listing.title | escape }}
+          {%- endif -%}
+        </h1>
+        {%- if section.settings.text != blank -%}
+          <p class="atlas-lede" data-setting-id="text" data-setting-type="textarea">{{ section.settings.text | escape }}</p>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+    {%- if listing -%}
+      {%- paginate listing.entries by listing.page_size -%}
+        {%- if listing.entries.size > 0 -%}
+          <ul class="atlas-listing" role="list">
+            {%- for item in listing.entries -%}
+              <li class="atlas-listing__item">
+                <h2 class="atlas-listing__title">
+                  {%- if item.url != blank -%}
+                    <a class="atlas-listing__link" href="{{ item.url | escape }}">{{ item.title | escape }}</a>
+                  {%- else -%}
+                    {{ item.title | escape }}
+                  {%- endif -%}
+                </h2>
+                {%- if listing_field != blank and item[listing_field] != blank -%}
+                  <p class="atlas-listing__text">{{ item[listing_field] | strip_html | truncate: 220 | escape }}</p>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+          {%- render 'pagination', paginate: paginate -%}
+        {%- else -%}
+          <p class="atlas-empty">{{ 'sections.main-data-list.empty' | t }}</p>
+        {%- endif -%}
+      {%- endpaginate -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main-data-list.name",
+  "tag": "div",
+  "class": "atlas-section-wrap",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "data_source",
+      "id": "data_source",
+      "label": "t:sections.main-data-list.settings.data_source.label",
+      "info": "t:sections.main-data-list.settings.data_source.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_title",
+      "default": true,
+      "label": "t:sections.main-data-list.settings.show_title.label"
+    },
+    {
+      "type": "text",
+      "id": "heading_override",
+      "label": "t:sections.main-data-list.settings.heading_override.label",
+      "info": "t:sections.all.optional.info"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:sections.all.text.label",
+      "info": "t:sections.all.optional.info"
+    },
+    {
+      "type": "field_mapping",
+      "id": "description_field",
+      "data_source": "data_source",
+      "field_types": [
+        "textarea",
+        "richtext",
+        "text"
+      ],
+      "label": "t:sections.main-data-list.settings.description_field.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.layout.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "label": "t:sections.all.padding_top.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 48,
+      "label": "t:sections.all.padding_bottom.label"
+    }
+  ]
+}
+{% endschema %}

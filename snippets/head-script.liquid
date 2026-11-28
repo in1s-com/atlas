@@ -1,0 +1,64 @@
+{%- comment -%}
+  head-script.liquid
+  The theme's head script, rendered inline by both layouts right after `theme-styles`, so it runs before the first
+  paint and can read the tokens:
+
+  1. Mode. `<html>` is served with `data-mode` (the default's own mode; light for "system") and `data-mode-default`
+     (light, dark or system). The visitor's stored choice (localStorage `atlas-mode`) wins, then the default, where
+     "system" follows `prefers-color-scheme`. With "system" and no stored choice, a change of the device's scheme is
+     followed live and announced as `atlas:modechange` on `document` (detail: { mode }). `<meta name="theme-color">`
+     follows the resolved page background.
+     `window.atlasMode` = { resolve(), apply(mode) } is the ONE implementation: assets/atlas.js calls it for the toggle.
+  2. Announcement. A dismissed announcement's text is stored in localStorage `atlas-announcement`; this adds a rule that
+     hides `[data-atlas-announcement="<that text>"]`, so a dismissed bar never flashes, and a new message shows again.
+     The theme editor (`body.is-editing`) always shows the bar, so an owner who dismissed it can still edit it.
+  3. `html.atlas-js` marks that scripts run: atlas.css hides `[data-atlas-js]` controls without it.
+
+  Every storage access is in try/catch: storage throws in some private modes and when site data is blocked.
+{%- endcomment -%}
+<script>
+  (function () {
+    var root = document.documentElement;
+    var preference = root.getAttribute('data-mode-default');
+    var query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function read(key) {
+      try { return window.localStorage.getItem(key); } catch (error) { return null; }
+    }
+
+    function resolve() {
+      var stored = read('atlas-mode');
+      if (stored === 'light' || stored === 'dark') { return stored; }
+      if (preference === 'system') { return query && query.matches ? 'dark' : 'light'; }
+      return preference === 'dark' ? 'dark' : 'light';
+    }
+
+    function apply(mode) {
+      root.setAttribute('data-mode', mode === 'dark' ? 'dark' : 'light');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      var colour = window.getComputedStyle(root).getPropertyValue('--atlas-background').trim();
+      if (meta && colour) { meta.setAttribute('content', colour); }
+    }
+
+    root.classList.add('atlas-js');
+    apply(resolve());
+    window.atlasMode = { resolve: resolve, apply: apply };
+
+    if (query && preference === 'system') {
+      var follow = function () {
+        var stored = read('atlas-mode');
+        if (stored === 'light' || stored === 'dark') { return; }
+        apply(resolve());
+        document.dispatchEvent(new CustomEvent('atlas:modechange', { detail: { mode: root.getAttribute('data-mode') } }));
+      };
+      if (query.addEventListener) { query.addEventListener('change', follow); } else if (query.addListener) { query.addListener(follow); }
+    }
+
+    var dismissed = read('atlas-announcement');
+    if (dismissed && window.CSS && window.CSS.escape) {
+      var rule = document.createElement('style');
+      rule.textContent = 'body:not(.is-editing) [data-atlas-announcement="' + window.CSS.escape(dismissed) + '"]{display:none!important}';
+      document.head.appendChild(rule);
+    }
+  })();
+</script>

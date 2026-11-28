@@ -1,0 +1,596 @@
+{%- comment -%}
+  main-doc.liquid
+  A documentation page (template entry.docs): breadcrumbs, the title with the Copy page menu, the meta line
+  (Updated · Edit this page), the lede, the Markdown body, then the doc footer (feedback, pager). The "On this page"
+  contents sit in a rail beside the article at 1280px and up, and in a disclosure above it below that; the layout's
+  shell around this section holds the sidebar.
+
+  THE BODY IS RENDERED ONCE: `entry.body | markdown` into `atlas_doc_html`, which feeds both the article and the
+  contents. The filter's output is safe HTML (raw HTML in the source is escaped), so it is printed as it is; the
+  replacements below only add markup to the filter's own tags, which a writer cannot forge because a `<` they type is
+  escaped:
+  - a note, tip, important, warning or caution without a title gets its kind's name as one (translated); one with its
+    own title gets the kind's name as a visually hidden prefix, since otherwise only the bar's colour tells the kind;
+  - `> [!STEPS] row` lays its steps out in a row;
+  - footnotes get a visually hidden heading;
+  - a table is wrapped in a scroll container (`data-atlas-table`), so a wide table never scrolls the page;
+  - inline code written `kbd:Key` becomes a key, `<kbd>Key</kbd>` (a code block is left as it is).
+  Everything else a doc page draws over the filter's markup (code blocks, tabs, diff, tree, details, cards, figures,
+  diagrams, heading anchors) is assets/atlas-doc.js and atlas-doc.css; without scripts each stays readable.
+
+  BREADCRUMBS AND PAGER walk the theme's sidebar menu (settings.sidebar_menu) INLINE, flattened in sidebar order with
+  nested loops (the menu is at most 5 levels deep), never through a `render` that assigns back. A top-level link with
+  children is a group: its title is the group label and it is not a page. Every other link is a page. The current page
+  is the link that is active, or whose URL is this entry's. A page not in the menu has no group and no pager.
+
+  The Copy page menu copies the entry's own Markdown, embedded once as JSON (`#atlas-page-md`); `| json` escapes `<`,
+  so a `</script>` in a body cannot end the element.
+
+  The feedback widget is the form `feedback_form` (default `page-feedback`: `helpful` yes/no and `page`). Without
+  scripts it posts to the page like any form; with them, the vote goes to the storefront form API and the thank-you
+  is focused. It is left out when the form needs a CAPTCHA.
+
+  SCOPE NOTE: `render` shares variables with its caller in this engine, so everything assigned here is prefixed
+  `atlas_doc_`.
+{%- endcomment -%}
+{%- liquid
+  assign atlas_doc_html = entry.body | markdown
+  assign atlas_doc_url = entry.url
+
+  assign atlas_doc_titled = 'role="note" data-atlas-titled><p class="markdown-alert-title">'
+  assign atlas_doc_html = atlas_doc_html | replace: 'role="note"><p class="markdown-alert-title">', atlas_doc_titled
+  assign atlas_doc_kinds = 'note,tip,important,warning,caution' | split: ','
+  for atlas_doc_kind in atlas_doc_kinds
+    assign atlas_doc_kind_key = 'docs.alerts.' | append: atlas_doc_kind
+    assign atlas_doc_kind_label = atlas_doc_kind_key | t
+    assign atlas_doc_untitled = '<div class="markdown-alert markdown-alert-' | append: atlas_doc_kind | append: '" role="note">'
+    assign atlas_doc_with_title = '<div class="markdown-alert markdown-alert-' | append: atlas_doc_kind | append: '" role="note"><p class="markdown-alert-title">' | append: atlas_doc_kind_label | append: '</p>'
+    assign atlas_doc_html = atlas_doc_html | replace: atlas_doc_untitled, atlas_doc_with_title
+    assign atlas_doc_kind_prefix = 'docs.alerts.kind_prefix' | t: kind: atlas_doc_kind_label
+    assign atlas_doc_custom = '<div class="markdown-alert markdown-alert-' | append: atlas_doc_kind | append: '" ' | append: atlas_doc_titled
+    assign atlas_doc_custom_named = atlas_doc_custom | append: '<span class="atlas-visually-hidden">' | append: atlas_doc_kind_prefix | append: ' </span>'
+    assign atlas_doc_html = atlas_doc_html | replace: atlas_doc_custom, atlas_doc_custom_named
+  endfor
+
+  assign atlas_doc_html = atlas_doc_html | replace: '<div class="markdown-alert markdown-alert-steps"><p class="markdown-alert-title">row</p>', '<div class="markdown-alert markdown-alert-steps markdown-alert-steps--row">'
+  assign atlas_doc_footnotes_label = 'docs.footnotes' | t
+  assign atlas_doc_footnotes_heading = '<div class="footnotes" role="doc-endnotes"><h2 class="atlas-visually-hidden">' | append: atlas_doc_footnotes_label | append: '</h2>'
+  assign atlas_doc_html = atlas_doc_html | replace: '<div class="footnotes" role="doc-endnotes">', atlas_doc_footnotes_heading
+  assign atlas_doc_html = atlas_doc_html | replace: '<table>', '<div class="atlas-table" data-atlas-table><table>' | replace: '</table>', '</table></div>'
+-%}
+{%- liquid
+  comment
+    Only INLINE code becomes a key. A fenced or indented code block whose first line starts with `kbd:` renders as
+    `<pre><code>kbd:`; its `k` is written as a character reference first, so the split below never sees it and the
+    block shows (and copies) the same text.
+  endcomment
+  assign atlas_doc_html = atlas_doc_html | replace: '<pre><code>kbd:', '<pre><code>&#107;bd:'
+  assign atlas_doc_kbd_parts = atlas_doc_html | split: '<code>kbd:'
+  if atlas_doc_kbd_parts.size > 1
+    for atlas_doc_kbd_part in atlas_doc_kbd_parts
+      if forloop.first
+        assign atlas_doc_html = atlas_doc_kbd_part
+      else
+        assign atlas_doc_kbd_key = atlas_doc_kbd_part | replace_first: '</code>', '</kbd>'
+        assign atlas_doc_html = atlas_doc_html | append: '<kbd>' | append: atlas_doc_kbd_key
+      endif
+    endfor
+  endif
+-%}
+
+{%- comment -%} Page flags: the section's switches, then the entry's own `hide_*` / `wide` checkboxes. {%- endcomment -%}
+{%- liquid
+  assign atlas_doc_show_toc = section.settings.show_toc
+  if entry.hide_toc or entry.wide
+    assign atlas_doc_show_toc = false
+  endif
+  assign atlas_doc_show_copy = section.settings.show_copy_page
+  if entry.hide_copy or entry.body == blank
+    assign atlas_doc_show_copy = false
+  endif
+  assign atlas_doc_show_feedback = section.settings.show_feedback
+  if entry.hide_feedback
+    assign atlas_doc_show_feedback = false
+  endif
+  assign atlas_doc_show_pager = section.settings.show_pager
+  if entry.hide_pager
+    assign atlas_doc_show_pager = false
+  endif
+  assign atlas_doc_toc_depth = section.settings.toc_depth | default: '3' | append: ''
+-%}
+
+{%- comment -%}
+  The contents, from the rendered body: every `<h2 id="…">` (and `<h3 id="…">` at depth 3) in order. The filter gives
+  h2-h4 an id (letters, digits and hyphens, already attribute-escaped, so it is printed back as it came), escapes the
+  heading text, and never writes `">` inside an id, so the id ends at the first `"` and the text at the first `</h`.
+  The text is the heading's own HTML with its tags removed (closing inline tags first, so no space is left before
+  punctuation; `strip_html` decodes entities), then escaped.
+{%- endcomment -%}
+{%- liquid
+  assign atlas_doc_toc_count = 0
+  assign atlas_doc_toc_items = ''
+  if atlas_doc_show_toc
+    assign atlas_doc_parts = atlas_doc_html | split: '<h'
+    for atlas_doc_part in atlas_doc_parts
+      assign atlas_doc_head = atlas_doc_part | slice: 0, 6
+      assign atlas_doc_level = ''
+      if atlas_doc_head == '2 id="'
+        assign atlas_doc_level = '2'
+      elsif atlas_doc_head == '3 id="' and atlas_doc_toc_depth == '3'
+        assign atlas_doc_level = '3'
+      endif
+      if atlas_doc_level != ''
+        assign atlas_doc_rest = atlas_doc_part | remove_first: atlas_doc_head
+        assign atlas_doc_id = atlas_doc_rest | split: '"' | first
+        assign atlas_doc_prefix = atlas_doc_id | append: '">'
+        assign atlas_doc_inner = atlas_doc_rest | remove_first: atlas_doc_prefix | split: '</h' | first
+        assign atlas_doc_text = atlas_doc_inner | remove: '</code>' | remove: '</em>' | remove: '</strong>' | remove: '</a>' | remove: '</del>' | remove: '</kbd>' | strip_html | escape
+        if atlas_doc_id != blank and atlas_doc_text != blank
+          assign atlas_doc_toc_count = atlas_doc_toc_count | plus: 1
+          assign atlas_doc_item = '<li class="atlas-toc__item atlas-toc__item--h' | append: atlas_doc_level | append: '"><a class="atlas-toc__link" href="#' | append: atlas_doc_id | append: '">' | append: atlas_doc_text | append: '</a></li>'
+          assign atlas_doc_toc_items = atlas_doc_toc_items | append: atlas_doc_item
+        endif
+      endif
+    endfor
+  endif
+  assign atlas_doc_has_toc = false
+  if atlas_doc_toc_count > 0
+    assign atlas_doc_has_toc = true
+  endif
+-%}
+
+{%- comment -%}
+  Breadcrumbs and pager: one pass over the sidebar menu in sidebar order. `atlas_doc_last_*` is the page before the one
+  being visited; once the current page is found, the next page visited (with another URL) is "next" and the walk is done.
+{%- endcomment -%}
+{%- liquid
+  assign atlas_doc_found = false
+  assign atlas_doc_done = false
+  assign atlas_doc_group = ''
+  assign atlas_doc_walk_group = ''
+  assign atlas_doc_last_url = ''
+  assign atlas_doc_last_title = ''
+  assign atlas_doc_prev_url = ''
+  assign atlas_doc_prev_title = ''
+  assign atlas_doc_next_url = ''
+  assign atlas_doc_next_title = ''
+  assign atlas_doc_current_url = ''
+  for atlas_doc_l1 in settings.sidebar_menu.links
+    if atlas_doc_l1.links != blank
+      assign atlas_doc_walk_group = atlas_doc_l1.title
+      for atlas_doc_l2 in atlas_doc_l1.links
+        unless atlas_doc_done
+          if atlas_doc_found
+            if atlas_doc_l2.url != atlas_doc_current_url
+              assign atlas_doc_next_url = atlas_doc_l2.url
+              assign atlas_doc_next_title = atlas_doc_l2.title
+              assign atlas_doc_done = true
+            endif
+          elsif atlas_doc_l2.active or atlas_doc_l2.url == atlas_doc_url
+            assign atlas_doc_found = true
+            assign atlas_doc_current_url = atlas_doc_l2.url
+            assign atlas_doc_group = atlas_doc_walk_group
+            assign atlas_doc_prev_url = atlas_doc_last_url
+            assign atlas_doc_prev_title = atlas_doc_last_title
+          else
+            assign atlas_doc_last_url = atlas_doc_l2.url
+            assign atlas_doc_last_title = atlas_doc_l2.title
+          endif
+        endunless
+        for atlas_doc_l3 in atlas_doc_l2.links
+          unless atlas_doc_done
+            if atlas_doc_found
+              if atlas_doc_l3.url != atlas_doc_current_url
+                assign atlas_doc_next_url = atlas_doc_l3.url
+                assign atlas_doc_next_title = atlas_doc_l3.title
+                assign atlas_doc_done = true
+              endif
+            elsif atlas_doc_l3.active or atlas_doc_l3.url == atlas_doc_url
+              assign atlas_doc_found = true
+              assign atlas_doc_current_url = atlas_doc_l3.url
+              assign atlas_doc_group = atlas_doc_walk_group
+              assign atlas_doc_prev_url = atlas_doc_last_url
+              assign atlas_doc_prev_title = atlas_doc_last_title
+            else
+              assign atlas_doc_last_url = atlas_doc_l3.url
+              assign atlas_doc_last_title = atlas_doc_l3.title
+            endif
+          endunless
+          for atlas_doc_l4 in atlas_doc_l3.links
+            unless atlas_doc_done
+              if atlas_doc_found
+                if atlas_doc_l4.url != atlas_doc_current_url
+                  assign atlas_doc_next_url = atlas_doc_l4.url
+                  assign atlas_doc_next_title = atlas_doc_l4.title
+                  assign atlas_doc_done = true
+                endif
+              elsif atlas_doc_l4.active or atlas_doc_l4.url == atlas_doc_url
+                assign atlas_doc_found = true
+                assign atlas_doc_current_url = atlas_doc_l4.url
+                assign atlas_doc_group = atlas_doc_walk_group
+                assign atlas_doc_prev_url = atlas_doc_last_url
+                assign atlas_doc_prev_title = atlas_doc_last_title
+              else
+                assign atlas_doc_last_url = atlas_doc_l4.url
+                assign atlas_doc_last_title = atlas_doc_l4.title
+              endif
+            endunless
+            for atlas_doc_l5 in atlas_doc_l4.links
+              unless atlas_doc_done
+                if atlas_doc_found
+                  if atlas_doc_l5.url != atlas_doc_current_url
+                    assign atlas_doc_next_url = atlas_doc_l5.url
+                    assign atlas_doc_next_title = atlas_doc_l5.title
+                    assign atlas_doc_done = true
+                  endif
+                elsif atlas_doc_l5.active or atlas_doc_l5.url == atlas_doc_url
+                  assign atlas_doc_found = true
+                  assign atlas_doc_current_url = atlas_doc_l5.url
+                  assign atlas_doc_group = atlas_doc_walk_group
+                  assign atlas_doc_prev_url = atlas_doc_last_url
+                  assign atlas_doc_prev_title = atlas_doc_last_title
+                else
+                  assign atlas_doc_last_url = atlas_doc_l5.url
+                  assign atlas_doc_last_title = atlas_doc_l5.title
+                endif
+              endunless
+            endfor
+          endfor
+        endfor
+      endfor
+    else
+      unless atlas_doc_done
+        if atlas_doc_found
+          if atlas_doc_l1.url != atlas_doc_current_url
+            assign atlas_doc_next_url = atlas_doc_l1.url
+            assign atlas_doc_next_title = atlas_doc_l1.title
+            assign atlas_doc_done = true
+          endif
+        elsif atlas_doc_l1.active or atlas_doc_l1.url == atlas_doc_url
+          assign atlas_doc_found = true
+          assign atlas_doc_current_url = atlas_doc_l1.url
+          assign atlas_doc_group = ''
+          assign atlas_doc_prev_url = atlas_doc_last_url
+          assign atlas_doc_prev_title = atlas_doc_last_title
+        else
+          assign atlas_doc_last_url = atlas_doc_l1.url
+          assign atlas_doc_last_title = atlas_doc_l1.title
+        endif
+      endunless
+    endif
+  endfor
+
+  assign atlas_doc_root_label = section.settings.breadcrumb_root_label | strip
+  if atlas_doc_root_label == blank
+    assign atlas_doc_root_label = 'docs.breadcrumbs.root' | t
+  else
+    assign atlas_doc_root_label = atlas_doc_root_label | escape
+  endif
+-%}
+
+{%- comment -%}
+  Meta: "Updated" is the entry's own `updated` date when set, else when the entry was last saved. "Edit this page" is the
+  base URL setting, then the entry's slug, then the optional suffix (e.g. `.md`).
+
+  The editor-only size notice: the filter reads at most 64 KiB (65536 bytes) of a body. The UTF-8 size is the
+  url-encoded length less two characters per escape (`%XX` is one byte; a space encodes as one `+`).
+{%- endcomment -%}
+{%- liquid
+  assign atlas_doc_updated = entry.updated | default: entry.updated_at
+  assign atlas_doc_edit_url = ''
+  if section.settings.edit_url_base != blank and entry.slug != blank
+    assign atlas_doc_edit_url = section.settings.edit_url_base | append: entry.slug | append: section.settings.edit_url_suffix
+  endif
+  assign atlas_doc_show_meta = false
+  if section.settings.show_meta
+    if atlas_doc_updated != blank or atlas_doc_edit_url != blank
+      assign atlas_doc_show_meta = true
+    endif
+  endif
+  assign atlas_doc_date_format = 'docs.meta.date_format' | t
+
+  assign atlas_doc_body_bytes = 0
+  if request.design_mode and entry.body != blank
+    assign atlas_doc_encoded = entry.body | url_encode
+    assign atlas_doc_encoded_size = atlas_doc_encoded | size
+    assign atlas_doc_unescaped_size = atlas_doc_encoded | remove: '%' | size
+    assign atlas_doc_escapes = atlas_doc_encoded_size | minus: atlas_doc_unescaped_size
+    assign atlas_doc_body_bytes = atlas_doc_escapes | times: -2 | plus: atlas_doc_encoded_size
+  endif
+-%}
+
+{%- assign atlas_doc_toc_list = '<ol class="atlas-toc__list" role="list">' | append: atlas_doc_toc_items | append: '</ol>' -%}
+
+<div class="atlas-doc{% if atlas_doc_has_toc %} atlas-doc--toc{% endif %}{% if entry.wide %} atlas-doc--wide{% endif %}" data-atlas-doc {{ section.in1s_attributes }}>
+  {%- if atlas_doc_has_toc -%}
+    <details class="atlas-toc-disclosure atlas-below-xl" data-atlas-toc>
+      <summary class="atlas-toc-disclosure__summary">
+        <span>{{ 'docs.toc.disclosure' | t: count: atlas_doc_toc_count }}</span>
+        {%- render 'icon', icon: 'chevron-down', class: 'atlas-toc-disclosure__chevron' -%}
+      </summary>
+      {{ atlas_doc_toc_list }}
+    </details>
+  {%- endif -%}
+
+  <article class="atlas-article atlas-doc__article" aria-labelledby="atlas-doc-title">
+    {%- if section.settings.show_breadcrumbs -%}
+      <nav class="atlas-breadcrumbs atlas-from-sm" aria-label="{{ 'docs.breadcrumbs.label' | t }}">
+        <ol class="atlas-breadcrumbs__list" role="list">
+          <li class="atlas-breadcrumbs__item">
+            <a class="atlas-breadcrumbs__link" href="{{ routes.root_url | escape }}" data-setting-id="breadcrumb_root_label" data-setting-type="text">{{ atlas_doc_root_label }}</a>
+          </li>
+          {%- if atlas_doc_group != blank -%}
+            <li class="atlas-breadcrumbs__item">
+              {%- render 'icon', icon: 'chevron-right', class: 'atlas-breadcrumbs__separator' -%}
+              <span>{{ atlas_doc_group | escape }}</span>
+            </li>
+          {%- endif -%}
+          <li class="atlas-breadcrumbs__item atlas-breadcrumbs__item--current">
+            {%- render 'icon', icon: 'chevron-right', class: 'atlas-breadcrumbs__separator' -%}
+            <span class="atlas-breadcrumbs__current" aria-current="page">{{ entry.title | escape }}</span>
+          </li>
+        </ol>
+      </nav>
+      <a class="atlas-breadcrumbs__back atlas-below-sm" href="{{ routes.root_url | escape }}">
+        {%- render 'icon', icon: 'chevron-left' -%}
+        <span>{{ atlas_doc_root_label }}</span>
+      </a>
+    {%- endif -%}
+
+    <header class="atlas-doc__header">
+      <div class="atlas-doc__heading">
+        <h1 class="atlas-title atlas-doc__title" id="atlas-doc-title">{{ entry.title | escape }}</h1>
+        {%- if entry.badge != blank -%}
+          <span class="atlas-doc__badge">{{ entry.badge | escape }}</span>
+        {%- endif -%}
+      </div>
+      {%- if atlas_doc_show_copy -%}
+        <div class="atlas-copy-page" data-atlas-copy-page data-title="{{ entry.title | escape }}" data-description="{{ entry.description | strip | escape }}" data-llm-intro="{{ 'docs.copy_page.llm_intro' | t }}" data-source-label="{{ 'docs.copy_page.llm_source' | t }}" data-copied="{{ 'docs.copy_page.status_copied' | t }}" data-failed="{{ 'docs.copy_page.status_failed' | t }}" hidden>
+          <button type="button" class="atlas-copy-page__trigger" id="atlas-copy-page-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="atlas-copy-page-menu">
+            {%- render 'icon', icon: 'copy' -%}
+            <span class="atlas-copy-page__labels">
+              <span class="atlas-copy-page__label" data-state="idle">{{ 'docs.copy_page.label' | t }}</span>
+              <span class="atlas-copy-page__label atlas-copy-page__label--copied" data-state="copied" aria-hidden="true">{{ 'docs.copy_page.copied' | t }}</span>
+              <span class="atlas-copy-page__label atlas-copy-page__label--failed" data-state="failed" aria-hidden="true">{{ 'docs.copy_page.failed' | t }}</span>
+            </span>
+            {%- render 'icon', icon: 'chevron-down', class: 'atlas-copy-page__caret' -%}
+          </button>
+          <div class="atlas-copy-page__menu" id="atlas-copy-page-menu" role="menu" aria-labelledby="atlas-copy-page-trigger" hidden>
+            <button type="button" class="atlas-copy-page__item" role="menuitem" tabindex="-1" data-atlas-copy-action="markdown">
+              {%- render 'icon', icon: 'file' -%}
+              <span class="atlas-copy-page__text">
+                <span class="atlas-copy-page__item-label">{{ 'docs.copy_page.markdown' | t }}</span>
+                <span class="atlas-copy-page__item-hint">{{ 'docs.copy_page.markdown_hint' | t }}</span>
+              </span>
+            </button>
+            <button type="button" class="atlas-copy-page__item" role="menuitem" tabindex="-1" data-atlas-copy-action="llm">
+              {%- render 'icon', icon: 'lightbulb' -%}
+              <span class="atlas-copy-page__text">
+                <span class="atlas-copy-page__item-label">{{ 'docs.copy_page.llm' | t }}</span>
+                <span class="atlas-copy-page__item-hint">{{ 'docs.copy_page.llm_hint' | t }}</span>
+              </span>
+            </button>
+            <button type="button" class="atlas-copy-page__item" role="menuitem" tabindex="-1" data-atlas-copy-action="link">
+              {%- render 'icon', icon: 'link' -%}
+              <span class="atlas-copy-page__text">
+                <span class="atlas-copy-page__item-label">{{ 'docs.copy_page.link' | t }}</span>
+                <span class="atlas-copy-page__item-hint">{{ 'docs.copy_page.link_hint' | t }}</span>
+              </span>
+            </button>
+            <div class="atlas-copy-page__divider" role="separator"></div>
+            <button type="button" class="atlas-copy-page__item" role="menuitem" tabindex="-1" data-atlas-copy-action="print">
+              {%- render 'icon', icon: 'print' -%}
+              <span class="atlas-copy-page__text">
+                <span class="atlas-copy-page__item-label">{{ 'docs.copy_page.print' | t }}</span>
+                <span class="atlas-copy-page__item-hint">{{ 'docs.copy_page.print_hint' | t }}</span>
+              </span>
+            </button>
+          </div>
+          <script type="application/json" id="atlas-page-md">{{ entry.body | json }}</script>
+        </div>
+      {%- endif -%}
+    </header>
+
+    {%- if atlas_doc_show_meta -%}
+      <p class="atlas-doc__meta">
+        {%- if atlas_doc_updated != blank -%}
+          {%- capture atlas_doc_updated_iso -%}{%- render 'iso-date', date: atlas_doc_updated -%}{%- endcapture -%}
+          <span>{{ 'docs.meta.updated' | t }} <time datetime="{{ atlas_doc_updated_iso | strip | escape }}">{{ atlas_doc_updated | date: atlas_doc_date_format | escape }}</time></span>
+        {%- endif -%}
+        {%- if atlas_doc_updated != blank and atlas_doc_edit_url != blank -%}
+          <span class="atlas-doc__meta-separator" aria-hidden="true">·</span>
+        {%- endif -%}
+        {%- if atlas_doc_edit_url != blank -%}
+          <a class="atlas-doc__meta-link" href="{{ atlas_doc_edit_url | escape }}" rel="noopener">{{ 'docs.meta.edit' | t }}</a>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+    {%- if entry.description != blank -%}
+      <p class="atlas-lede atlas-doc__lede">{{ entry.description | strip | escape | newline_to_br }}</p>
+    {%- endif -%}
+
+    {%- if request.design_mode and atlas_doc_body_bytes >= 57344 -%}
+      <p class="atlas-editor-note atlas-doc__size-note" role="note">
+        {%- if atlas_doc_body_bytes >= 65536 -%}
+          {{ 'docs.editor.body_over_cap' | t }}
+        {%- else -%}
+          {{ 'docs.editor.body_near_cap' | t }}
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+    {%- if atlas_doc_html != blank -%}
+      <div class="atlas-prose atlas-doc__body">
+        {{ atlas_doc_html }}
+      </div>
+    {%- endif -%}
+
+    {%- capture atlas_doc_footer -%}
+      {%- if atlas_doc_show_feedback -%}
+        {%- assign atlas_doc_feedback_handle = section.settings.feedback_form | default: 'page-feedback' -%}
+        {%- form atlas_doc_feedback_handle, section-id: section.id, class: 'atlas-feedback__form' -%}
+          {%- unless form.captcha_required? -%}
+            <div class="atlas-feedback" data-atlas-feedback data-handle="{{ atlas_doc_feedback_handle | escape }}">
+              {%- if form.posted_successfully? -%}
+                <p class="atlas-feedback__thanks" role="status">{{ 'docs.feedback.thanks' | t }}</p>
+              {%- else -%}
+                <div class="atlas-feedback__row" data-atlas-feedback-row>
+                  <p class="atlas-feedback__question" id="atlas-feedback-question-{{ section.id }}">{{ 'docs.feedback.question' | t }}</p>
+                  <input type="hidden" name="form_{{ atlas_doc_feedback_handle | escape }}[page]" value="{{ atlas_doc_url | escape }}" data-atlas-feedback-page>
+                  <div class="atlas-feedback__buttons" role="group" aria-labelledby="atlas-feedback-question-{{ section.id }}">
+                    <button type="submit" class="atlas-feedback__button" name="form_{{ atlas_doc_feedback_handle | escape }}[helpful]" value="yes">{{ 'docs.feedback.yes' | t }}</button>
+                    <button type="submit" class="atlas-feedback__button" name="form_{{ atlas_doc_feedback_handle | escape }}[helpful]" value="no">{{ 'docs.feedback.no' | t }}</button>
+                  </div>
+                </div>
+                <p class="atlas-feedback__thanks" tabindex="-1" data-atlas-feedback-thanks hidden>{{ 'docs.feedback.thanks' | t }}</p>
+              {%- endif -%}
+            </div>
+          {%- endunless -%}
+        {%- endform -%}
+      {%- endif -%}
+
+      {%- if atlas_doc_show_pager -%}
+        {%- if atlas_doc_prev_url != blank or atlas_doc_next_url != blank -%}
+          <nav class="atlas-pager" aria-label="{{ 'docs.pager.label' | t }}">
+            {%- if atlas_doc_prev_url != blank -%}
+              <a class="atlas-pager__card atlas-pager__card--prev" href="{{ atlas_doc_prev_url | escape }}" rel="prev">
+                <span class="atlas-pager__label">{{ 'general.pagination.previous' | t }}</span>
+                <span class="atlas-pager__title">{{ atlas_doc_prev_title | escape }}</span>
+              </a>
+            {%- endif -%}
+            {%- if atlas_doc_next_url != blank -%}
+              <a class="atlas-pager__card atlas-pager__card--next" href="{{ atlas_doc_next_url | escape }}" rel="next">
+                <span class="atlas-pager__label">{{ 'general.pagination.next' | t }}</span>
+                <span class="atlas-pager__title">{{ atlas_doc_next_title | escape }}</span>
+              </a>
+            {%- endif -%}
+          </nav>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endcapture -%}
+    {%- if atlas_doc_footer != blank -%}
+      <footer class="atlas-doc__footer">{{ atlas_doc_footer }}</footer>
+    {%- endif -%}
+  </article>
+
+  {%- if atlas_doc_has_toc -%}
+    <aside class="atlas-doc__toc atlas-from-xl">
+      <nav class="atlas-toc" aria-labelledby="atlas-toc-title" data-atlas-toc>
+        <p class="atlas-label atlas-toc__title" id="atlas-toc-title">{{ 'docs.toc.title' | t }}</p>
+        {{ atlas_doc_toc_list }}
+      </nav>
+    </aside>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main-doc.name",
+  "tag": "div",
+  "class": "atlas-section-wrap",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.main-doc.settings.header_page.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "default": true,
+      "label": "t:sections.main-doc.settings.show_breadcrumbs.label"
+    },
+    {
+      "type": "text",
+      "id": "breadcrumb_root_label",
+      "default": "Docs",
+      "label": "t:sections.main-doc.settings.breadcrumb_root_label.label",
+      "info": "t:sections.main-doc.settings.breadcrumb_root_label.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_copy_page",
+      "default": true,
+      "label": "t:sections.main-doc.settings.show_copy_page.label",
+      "info": "t:sections.main-doc.settings.show_copy_page.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_meta",
+      "default": true,
+      "label": "t:sections.main-doc.settings.show_meta.label",
+      "info": "t:sections.main-doc.settings.show_meta.info"
+    },
+    {
+      "type": "url",
+      "id": "edit_url_base",
+      "label": "t:sections.main-doc.settings.edit_url_base.label",
+      "info": "t:sections.main-doc.settings.edit_url_base.info"
+    },
+    {
+      "type": "text",
+      "id": "edit_url_suffix",
+      "label": "t:sections.main-doc.settings.edit_url_suffix.label",
+      "info": "t:sections.main-doc.settings.edit_url_suffix.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main-doc.settings.header_contents.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_toc",
+      "default": true,
+      "label": "t:sections.main-doc.settings.show_toc.label",
+      "info": "t:sections.main-doc.settings.show_toc.info"
+    },
+    {
+      "type": "select",
+      "id": "toc_depth",
+      "default": "3",
+      "label": "t:sections.main-doc.settings.toc_depth.label",
+      "options": [
+        {
+          "value": "2",
+          "label": "t:sections.main-doc.settings.toc_depth.options__1.label"
+        },
+        {
+          "value": "3",
+          "label": "t:sections.main-doc.settings.toc_depth.options__2.label"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main-doc.settings.header_footer.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_feedback",
+      "default": true,
+      "label": "t:sections.main-doc.settings.show_feedback.label",
+      "info": "t:sections.main-doc.settings.show_feedback.info"
+    },
+    {
+      "type": "form",
+      "id": "feedback_form",
+      "default": "page-feedback",
+      "label": "t:sections.main-doc.settings.feedback_form.label",
+      "info": "t:sections.main-doc.settings.feedback_form.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pager",
+      "default": true,
+      "label": "t:sections.main-doc.settings.show_pager.label",
+      "info": "t:sections.main-doc.settings.show_pager.info"
+    }
+  ]
+}
+{% endschema %}

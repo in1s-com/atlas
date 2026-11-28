@@ -1,0 +1,48 @@
+{
+  "handle": "page-feedback",
+  "name": {
+    "en": "Page feedback"
+  },
+  "description": {
+    "en": "The \"Was this page helpful?\" vote at the foot of each doc page."
+  },
+  "fields": [
+    {
+      "id": "helpful",
+      "type": "select",
+      "label": {
+        "en": "Helpful"
+      },
+      "required": true,
+      "options": [
+        {
+          "value": "yes",
+          "label": {
+            "en": "Yes"
+          }
+        },
+        {
+          "value": "no",
+          "label": {
+            "en": "No"
+          }
+        }
+      ]
+    },
+    {
+      "id": "page",
+      "type": "text",
+      "label": {
+        "en": "Page"
+      },
+      "required": false
+    }
+  ],
+  "success_message": {
+    "en": "Thanks for the feedback."
+  },
+  "submit_label": {
+    "en": "Send"
+  },
+  "captcha_enabled": false
+}

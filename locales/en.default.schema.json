@@ -1,0 +1,891 @@
+{
+  "sections": {
+    "all": {
+      "surface": {
+        "label": "Background",
+        "info": "Each choice has a light and a dark version, so the section follows the visitor's mode.",
+        "options__1": {
+          "label": "Page"
+        },
+        "options__2": {
+          "label": "Panel"
+        },
+        "options__3": {
+          "label": "Tint"
+        },
+        "options__4": {
+          "label": "Inverted"
+        }
+      },
+      "width": {
+        "label": "Content width",
+        "options__1": {
+          "label": "Reading"
+        },
+        "options__2": {
+          "label": "Wide"
+        },
+        "options__3": {
+          "label": "Full"
+        },
+        "info": "Reading: the article column. Wide: the page container. Full: edge to edge."
+      },
+      "padding_top": {
+        "label": "Space above"
+      },
+      "padding_bottom": {
+        "label": "Space below"
+      },
+      "heading": {
+        "label": "Heading"
+      },
+      "text": {
+        "label": "Text"
+      },
+      "optional": {
+        "info": "Optional. Leave empty to hide it."
+      },
+      "buttons": {
+        "content": "Buttons"
+      },
+      "layout": {
+        "content": "Layout"
+      },
+      "primary_label": {
+        "label": "First button text"
+      },
+      "primary_link": {
+        "label": "First button link"
+      },
+      "secondary_label": {
+        "label": "Second button text"
+      },
+      "secondary_link": {
+        "label": "Second button link"
+      },
+      "button_label": {
+        "info": "Leave empty to hide the button."
+      }
+    },
+    "announcement-bar": {
+      "name": "Announcement bar",
+      "settings": {
+        "show_announcement": {
+          "label": "Show the announcement"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "link_text": {
+          "label": "Link text"
+        },
+        "link": {
+          "label": "Link"
+        },
+        "dismissible": {
+          "label": "Visitors can dismiss it",
+          "info": "A dismissed announcement stays hidden for that visitor until its text changes."
+        }
+      },
+      "presets": {
+        "preset_1": "Announcement bar"
+      }
+    },
+    "header": {
+      "name": "Header",
+      "settings": {
+        "logo": {
+          "label": "Logo",
+          "info": "A square logo stands beside the site name; a wide logo stands alone."
+        },
+        "logo_dark": {
+          "label": "Logo for dark mode",
+          "info": "Optional. Shown instead of the logo when the page is dark."
+        },
+        "logo_height": {
+          "label": "Logo height"
+        },
+        "show_site_name": {
+          "label": "Show the site name",
+          "info": "Always prints the name, even beside a wide logo."
+        },
+        "show_version": {
+          "label": "Show the version badge"
+        },
+        "version_label": {
+          "label": "Version",
+          "info": "For example v2.4.0. Update it when you publish a release."
+        },
+        "menu": {
+          "label": "Header links",
+          "info": "Hidden on phones."
+        },
+        "show_search": {
+          "label": "Show search"
+        },
+        "search_label": {
+          "label": "Search button text"
+        },
+        "show_mode_toggle": {
+          "label": "Show the light and dark mode button",
+          "info": "Set the mode of a first visit in Theme settings."
+        },
+        "show_github": {
+          "label": "Show the GitHub link",
+          "info": "Uses the GitHub address in Theme settings > Social media."
+        }
+      },
+      "presets": {
+        "preset_1": "Header"
+      }
+    },
+    "footer": {
+      "name": "Footer",
+      "settings": {
+        "show_copyright": {
+          "label": "Show the copyright line",
+          "info": "The year and the site name."
+        },
+        "small_print": {
+          "label": "Small print",
+          "info": "A line after the copyright notice, such as a tagline or licence. Leave empty to hide it."
+        },
+        "menu": {
+          "label": "Footer links"
+        },
+        "show_social": {
+          "label": "Show social profiles",
+          "info": "Set the profile links in Theme settings."
+        },
+        "show_built_with": {
+          "label": "Show the built with in1s line",
+          "info": "A last line in the footer that says the site is built with in1s, with a link to start a site."
+        },
+        "built_with_text": {
+          "label": "Built with text",
+          "info": "Leave empty to show only the link."
+        },
+        "built_with_link_label": {
+          "label": "Built with link label",
+          "info": "Leave empty to hide the link."
+        },
+        "built_with_link": {
+          "label": "Built with link"
+        }
+      },
+      "presets": {
+        "preset_1": "Footer"
+      }
+    },
+    "markdown-content": {
+      "name": "Markdown",
+      "settings": {
+        "body": {
+          "label": "Content",
+          "info": "Markdown: headings, lists, links, tables, code blocks and callouts such as > [!NOTE]."
+        }
+      },
+      "presets": {
+        "preset_1": "Markdown"
+      }
+    },
+    "main-404": {
+      "name": "Page not found",
+      "settings": {
+        "eyebrow": {
+          "label": "Small label"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "show_search": {
+          "label": "Show the search button"
+        },
+        "search_label": {
+          "label": "Search button text"
+        },
+        "back_label": {
+          "label": "Back button text",
+          "info": "Leave empty to hide the button."
+        },
+        "back_link": {
+          "label": "Back button link",
+          "info": "Empty goes to the home page."
+        },
+        "popular_label": {
+          "label": "Popular pages label"
+        },
+        "popular_menu": {
+          "label": "Popular pages menu",
+          "info": "The pages listed under the buttons. Leave the menu empty to hide the row."
+        }
+      }
+    },
+    "main-doc": {
+      "name": "Documentation page",
+      "settings": {
+        "header_page": {
+          "content": "Page header"
+        },
+        "show_breadcrumbs": {
+          "label": "Show breadcrumbs"
+        },
+        "breadcrumb_root_label": {
+          "label": "First breadcrumb",
+          "info": "Links to the home page. On phones it is the back link."
+        },
+        "show_copy_page": {
+          "label": "Show Copy page",
+          "info": "A menu that copies the page as Markdown, for an AI prompt or as a link, or prints it."
+        },
+        "show_meta": {
+          "label": "Show the updated date and edit link",
+          "info": "\"Updated\" shows the page's own date when it has one, else when it was last saved."
+        },
+        "edit_url_base": {
+          "label": "Edit link address",
+          "info": "The start of the address where a page's source is edited, ending in a slash. The page's handle is added after it. Leave empty to hide Edit this page."
+        },
+        "edit_url_suffix": {
+          "label": "Edit link ending",
+          "info": "Added after the page's handle, for example .md."
+        },
+        "header_contents": {
+          "content": "On this page"
+        },
+        "show_toc": {
+          "label": "Show the page contents",
+          "info": "Lists the page's headings beside it on wide screens, and in a menu above it on smaller ones."
+        },
+        "toc_depth": {
+          "label": "Headings listed",
+          "options__1": {
+            "label": "Main headings (##)"
+          },
+          "options__2": {
+            "label": "Main headings and subheadings (## and ###)"
+          }
+        },
+        "header_footer": {
+          "content": "Page footer"
+        },
+        "show_feedback": {
+          "label": "Show Was this page helpful?",
+          "info": "Hidden on its own when the form asks for a CAPTCHA."
+        },
+        "feedback_form": {
+          "label": "Feedback form",
+          "info": "Needs a choice field with the id helpful (values yes and no) and a text field with the id page."
+        },
+        "show_pager": {
+          "label": "Show the previous and next pages",
+          "info": "In the order of the sidebar menu."
+        }
+      }
+    },
+    "hero": {
+      "name": "Hero",
+      "settings": {
+        "eyebrow": {
+          "label": "Small label",
+          "info": "Shown in a pill above the heading. Leave empty to hide it."
+        },
+        "show_dot": {
+          "label": "Show the dot in the label"
+        },
+        "heading": {
+          "label": "Heading",
+          "info": "Set words in italics to highlight them."
+        },
+        "alignment": {
+          "label": "Alignment",
+          "options__1": {
+            "label": "Start"
+          },
+          "options__2": {
+            "label": "Centre"
+          }
+        }
+      },
+      "presets": {
+        "preset_1": "Hero"
+      }
+    },
+    "stat-tiles": {
+      "name": "Figures",
+      "settings": {
+        "layout": {
+          "label": "Style",
+          "options__1": {
+            "label": "Tiles"
+          },
+          "options__2": {
+            "label": "Divided"
+          }
+        },
+        "count_up": {
+          "label": "Count up when shown",
+          "info": "Readers who prefer reduced motion see the final figures."
+        },
+        "duration": {
+          "label": "Count-up length"
+        }
+      },
+      "blocks": {
+        "stat": {
+          "name": "Figure",
+          "settings": {
+            "value": {
+              "label": "Number",
+              "info": "The figure itself. Write any unit in the prefix or suffix."
+            },
+            "prefix": {
+              "label": "Before the number",
+              "info": "For example ~ or <."
+            },
+            "suffix": {
+              "label": "After the number",
+              "info": "For example %, + or min."
+            },
+            "start": {
+              "label": "Count up from",
+              "info": "The number the count starts at."
+            },
+            "label": {
+              "label": "Label"
+            },
+            "detail": {
+              "label": "Detail"
+            }
+          }
+        }
+      },
+      "presets": {
+        "preset_1": "Figures"
+      }
+    },
+    "feature-showcase": {
+      "name": "Feature tabs",
+      "blocks": {
+        "tab": {
+          "name": "Tab",
+          "settings": {
+            "title": {
+              "label": "Tab name"
+            },
+            "body": {
+              "label": "Content (Markdown)",
+              "info": "Callouts, code, steps, cards and parameter lists all work here, as on a doc page."
+            }
+          }
+        }
+      },
+      "presets": {
+        "preset_1": "Feature tabs"
+      }
+    },
+    "card-grid": {
+      "name": "Cards",
+      "settings": {
+        "columns": {
+          "label": "Columns on wide screens",
+          "info": "Fewer columns show as the space narrows.",
+          "options__1": {
+            "label": "2"
+          },
+          "options__2": {
+            "label": "3"
+          },
+          "options__3": {
+            "label": "4"
+          }
+        }
+      },
+      "blocks": {
+        "card": {
+          "name": "Card",
+          "settings": {
+            "title": {
+              "label": "Title"
+            },
+            "text": {
+              "label": "Text"
+            },
+            "link": {
+              "label": "Link",
+              "info": "The whole card opens it. Leave empty for a card without a link."
+            }
+          }
+        }
+      },
+      "presets": {
+        "preset_1": "Cards"
+      }
+    },
+    "feature-list": {
+      "name": "Feature list",
+      "settings": {
+        "columns": {
+          "label": "Columns on wide screens",
+          "options__1": {
+            "label": "2"
+          },
+          "options__2": {
+            "label": "3"
+          }
+        }
+      },
+      "blocks": {
+        "feature": {
+          "name": "Feature",
+          "settings": {
+            "title": {
+              "label": "Feature"
+            },
+            "detail": {
+              "label": "Detail"
+            }
+          }
+        }
+      },
+      "presets": {
+        "preset_1": "Feature list"
+      }
+    },
+    "cta-band": {
+      "name": "Call to action",
+      "presets": {
+        "preset_1": "Call to action"
+      }
+    },
+    "faq": {
+      "name": "Questions",
+      "settings": {
+        "open_first": {
+          "label": "Open the first answer"
+        },
+        "structured_data": {
+          "label": "Tell search engines about these questions",
+          "info": "Adds FAQ structured data. Use it on one page only."
+        }
+      },
+      "blocks": {
+        "question": {
+          "name": "Question",
+          "settings": {
+            "question": {
+              "label": "Question"
+            },
+            "answer": {
+              "label": "Answer"
+            }
+          }
+        }
+      },
+      "presets": {
+        "preset_1": "Questions"
+      }
+    },
+    "main-changelog": {
+      "name": "Changelog",
+      "settings": {
+        "heading": {
+          "label": "Title",
+          "info": "Empty uses the list's name."
+        },
+        "text": {
+          "label": "Lede"
+        },
+        "intro": {
+          "label": "Introduction (Markdown)",
+          "info": "Shown above the releases. Leave empty to hide it."
+        },
+        "date_format": {
+          "label": "Date format",
+          "options__1": {
+            "label": "14 Nov 2026"
+          },
+          "options__2": {
+            "label": "November 14, 2026"
+          },
+          "options__3": {
+            "label": "2026-11-14"
+          }
+        },
+        "breadcrumb": {
+          "content": "Breadcrumb"
+        },
+        "show_breadcrumb": {
+          "label": "Show the breadcrumb"
+        },
+        "docs_label": {
+          "label": "First link text"
+        },
+        "docs_link": {
+          "label": "First link",
+          "info": "Empty goes to the home page."
+        },
+        "group_label": {
+          "label": "Group name"
+        }
+      }
+    },
+    "main-search": {
+      "name": "Search results",
+      "settings": {
+        "heading": {
+          "label": "Title",
+          "info": "Empty shows “Search”."
+        },
+        "description_field": {
+          "label": "Description field",
+          "info": "The field each result's description comes from."
+        },
+        "show_path": {
+          "label": "Show each result's address"
+        }
+      }
+    },
+    "main-page": {
+      "name": "Page",
+      "settings": {
+        "show_title": {
+          "label": "Show the title"
+        },
+        "show_updated": {
+          "label": "Show the date it was updated"
+        },
+        "content_field": {
+          "label": "Content field",
+          "info": "The entry field printed as the page's body."
+        },
+        "format": {
+          "label": "Content format",
+          "options__1": {
+            "label": "Rich text"
+          },
+          "options__2": {
+            "label": "Markdown"
+          }
+        }
+      }
+    },
+    "main-data-list": {
+      "name": "List",
+      "settings": {
+        "data_source": {
+          "label": "Data List",
+          "info": "Empty shows the page's own list."
+        },
+        "show_title": {
+          "label": "Show the title"
+        },
+        "heading_override": {
+          "label": "Title"
+        },
+        "description_field": {
+          "label": "Description field"
+        }
+      }
+    },
+    "contact-form": {
+      "name": "Contact form",
+      "settings": {
+        "form": {
+          "label": "Form",
+          "info": "The form readers fill in."
+        },
+        "heading": {
+          "label": "Title",
+          "info": "Empty uses the page's title."
+        },
+        "text": {
+          "label": "Introduction",
+          "info": "Empty uses the page's content."
+        }
+      },
+      "presets": {
+        "preset_1": "Contact form"
+      }
+    },
+    "map": {
+      "name": "Map",
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "address": {
+          "label": "Address",
+          "info": "Shown above the map, and searched for when there are no coordinates."
+        },
+        "latitude": {
+          "label": "Latitude",
+          "info": "For example 51.5074. Right-click a place on openstreetmap.org and choose \"Show address\" to read it."
+        },
+        "longitude": {
+          "label": "Longitude"
+        },
+        "zoom": {
+          "label": "Zoom"
+        },
+        "height": {
+          "label": "Height"
+        },
+        "load": {
+          "label": "Load the map",
+          "info": "On click loads nothing from OpenStreetMap until the visitor asks.",
+          "options__1": {
+            "label": "On click"
+          },
+          "options__2": {
+            "label": "At once"
+          }
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      }
+    }
+  },
+  "blocks": {
+    "field": {
+      "name": "Field",
+      "settings": {
+        "field": {
+          "label": "Field"
+        },
+        "show_label": {
+          "label": "Show the field's name"
+        }
+      }
+    }
+  },
+  "settings_schema": {
+    "colours": {
+      "name": "Colours",
+      "settings": {
+        "color_schemes": {
+          "settings": {
+            "background": {
+              "label": "Page background"
+            },
+            "text": {
+              "label": "Headings and strong text"
+            },
+            "accent": {
+              "label": "Accent (links, active, focus)"
+            },
+            "highlight": {
+              "label": "Highlight fill (current page)"
+            },
+            "surface": {
+              "label": "Panels and table heads"
+            },
+            "muted": {
+              "label": "Quiet fills (inline code)"
+            },
+            "border": {
+              "label": "Lines"
+            },
+            "border_strong": {
+              "label": "Strong lines (hover)"
+            },
+            "text_secondary": {
+              "label": "Body text"
+            },
+            "text_faint": {
+              "label": "Labels and meta text"
+            },
+            "accent_surface": {
+              "label": "Accent panel"
+            },
+            "accent_border": {
+              "label": "Accent panel line"
+            },
+            "highlight_label": {
+              "label": "Text on the highlight fill"
+            },
+            "primary_button": {
+              "label": "Primary button"
+            },
+            "primary_button_label": {
+              "label": "Primary button text"
+            },
+            "secondary_button": {
+              "label": "Secondary button"
+            },
+            "secondary_button_label": {
+              "label": "Secondary button text"
+            },
+            "success": {
+              "label": "Success"
+            },
+            "warning": {
+              "label": "Warning"
+            },
+            "danger": {
+              "label": "Danger"
+            },
+            "code_background": {
+              "label": "Code block background"
+            },
+            "code_text": {
+              "label": "Code block text"
+            },
+            "code_border": {
+              "label": "Code block line"
+            }
+          }
+        },
+        "light_scheme": {
+          "label": "Light mode colours",
+          "info": "The colour scheme pages use in light mode."
+        },
+        "dark_scheme": {
+          "label": "Dark mode colours",
+          "info": "The colour scheme pages use in dark mode."
+        },
+        "default_mode": {
+          "label": "Mode on a first visit",
+          "info": "Visitors switch between light and dark with the button in the header, and their choice is remembered.",
+          "options__1": {
+            "label": "Light"
+          },
+          "options__2": {
+            "label": "Dark"
+          },
+          "options__3": {
+            "label": "Follow the device"
+          }
+        }
+      }
+    },
+    "typography": {
+      "name": "Typography",
+      "settings": {
+        "font_heading": {
+          "label": "Heading font"
+        },
+        "font_body": {
+          "label": "Body font"
+        },
+        "font_mono": {
+          "label": "Code font",
+          "info": "For code, keyboard keys and the small labels over navigation groups. Pick a monospaced font."
+        }
+      }
+    },
+    "layout": {
+      "name": "Layout",
+      "settings": {
+        "radius_base": {
+          "label": "Corner roundness",
+          "info": "Panels and code blocks use this. Small chips use half of it; cards and large panels use more.",
+          "unit": "px"
+        },
+        "button_shape": {
+          "label": "Button shape",
+          "options__1": {
+            "label": "Rounded corners"
+          },
+          "options__2": {
+            "label": "Fully round"
+          }
+        },
+        "content_width": {
+          "label": "Reading width",
+          "info": "The widest a page of text runs.",
+          "unit": "px"
+        },
+        "sidebar_width": {
+          "label": "Sidebar width",
+          "unit": "px"
+        }
+      }
+    },
+    "documentation": {
+      "name": "Documentation",
+      "settings": {
+        "sidebar_menu": {
+          "label": "Sidebar menu",
+          "info": "Top-level items with items under them become group headings (their own link is not used); top-level items without any are plain links."
+        },
+        "collapsible_groups": {
+          "label": "Sidebar groups",
+          "info": "Collapsible groups start closed, except the one holding the page being read (the first group on a page outside every group).",
+          "options__1": {
+            "label": "Always open"
+          },
+          "options__2": {
+            "label": "Collapsible"
+          }
+        },
+        "render_diagrams": {
+          "label": "Draw diagrams",
+          "info": "Draws Mermaid code blocks as diagrams. The drawing script loads from a public CDN, only on pages that hold a diagram."
+        },
+        "search_list": {
+          "label": "Search list",
+          "info": "The handle of the Data List search covers, such as docs. Empty searches every published list."
+        }
+      }
+    },
+    "social_media": {
+      "name": "Social media",
+      "settings": {
+        "social_twitter": {
+          "label": "X (Twitter)",
+          "info": "The full address of your profile, starting with https://. Leave empty to hide the icon."
+        },
+        "social_github": {
+          "label": "GitHub",
+          "info": "The full address of your profile, starting with https://. Leave empty to hide the icon."
+        },
+        "social_discord": {
+          "label": "Discord",
+          "info": "The full address of your profile, starting with https://. Leave empty to hide the icon."
+        },
+        "social_youtube": {
+          "label": "YouTube",
+          "info": "The full address of your profile, starting with https://. Leave empty to hide the icon."
+        },
+        "social_linkedin": {
+          "label": "LinkedIn",
+          "info": "The full address of your profile, starting with https://. Leave empty to hide the icon."
+        }
+      }
+    },
+    "favicon": {
+      "name": "Favicon",
+      "settings": {
+        "favicon": {
+          "label": "Favicon image"
+        }
+      }
+    },
+    "custom_code": {
+      "name": "Custom code",
+      "settings": {
+        "custom_css": {
+          "label": "Custom CSS",
+          "info": "CSS applied to every page. Do not include <style> tags."
+        }
+      }
+    },
+    "search_engines": {
+      "name": "Search engines",
+      "settings": {
+        "index_facet_pages": {
+          "label": "Let search engines index tag and author archives",
+          "info": "A listing narrowed to one tag, category or author has its own title and address. Off, it asks search engines not to index it, so they keep to the posts themselves."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{%- comment -%}
+  section-intro.liquid
+  The heading and short text that open a landing section (for example "Try the features. Don't read about them." with its
+  subtext). Both are the calling section's own settings `heading` and `text`, so click-to-edit names them.
+
+  Params:
+  - intro_heading: the heading text (owner plain text, escaped here)
+  - intro_text:    the text under it (owner plain text, escaped here)
+  - intro_size:    'lg' (default, heading-xl) or 'md' (heading-md), the heading's size
+  - intro_id:      optional id for the heading, so the section can be labelled by it
+
+  SCOPE NOTE: `render` shares variables with its caller both ways in this engine, so every name here is prefixed.
+
+  Usage: {%- render 'section-intro', intro_heading: section.settings.heading, intro_text: section.settings.text, intro_size: 'lg' -%}
+{%- endcomment -%}
+{%- if intro_heading != blank or intro_text != blank -%}
+  <header class="atlas-intro">
+    {%- if intro_heading != blank -%}
+      <h2 class="atlas-intro__heading atlas-intro__heading--{{ intro_size | default: 'lg' }}"{% if intro_id != blank %} id="{{ intro_id | escape }}"{% endif %} data-setting-id="heading" data-setting-type="text">{{ intro_heading | escape }}</h2>
+    {%- endif -%}
+    {%- if intro_text != blank -%}
+      <p class="atlas-intro__text" data-setting-id="text" data-setting-type="textarea">{{ intro_text | escape }}</p>
+    {%- endif -%}
+  </header>
+{%- endif -%}

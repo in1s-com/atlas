@@ -1,0 +1,30 @@
+{%- comment -%}
+  font-stylesheets.liquid
+  Loads the Google stylesheets for the theme's heading, body and code fonts: the two preconnects, then one <link> per
+  DISTINCT font_url. A system or uploaded font has no font_url and loads nothing here; an uploaded font's @font-face is
+  printed by theme-styles (`font_face`).
+
+  Rendered by BOTH layouts, theme.liquid and password.liquid, so they cannot drift.
+
+  Usage: render 'font-stylesheets' inside <head>. `skip_mono: true` leaves the code font out (the password page has no
+  code, and a page with system fonts then loads nothing from Google).
+{%- endcomment -%}
+{%- assign heading_font_url = settings.font_heading | font_url -%}
+{%- assign body_font_url = settings.font_body | font_url -%}
+{%- assign mono_font_url = '' -%}
+{%- unless skip_mono -%}
+  {%- assign mono_font_url = settings.font_mono | font_url -%}
+{%- endunless -%}
+{%- if heading_font_url != blank or body_font_url != blank or mono_font_url != blank -%}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {%- if heading_font_url != blank -%}
+    <link rel="stylesheet" href="{{ heading_font_url }}">
+  {%- endif -%}
+  {%- if body_font_url != blank and body_font_url != heading_font_url -%}
+    <link rel="stylesheet" href="{{ body_font_url }}">
+  {%- endif -%}
+  {%- if mono_font_url != blank and mono_font_url != heading_font_url and mono_font_url != body_font_url -%}
+    <link rel="stylesheet" href="{{ mono_font_url }}">
+  {%- endif -%}
+{%- endif -%}

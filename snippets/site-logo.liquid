@@ -1,0 +1,42 @@
+{%- comment -%}
+  site-logo.liquid
+  The site's mark inside a home link. No logo: the site name. A wide logo (a wordmark) carries the name and stands alone;
+  a square-ish logo (an icon) carries none, so the name stands beside it and the picture is decorative (empty alt), and
+  the link reads as the name once. `show_name: true` always prints the name.
+
+  `logo_dark` is an optional variant for dark mode: with it, each picture carries a mode class and atlas.css shows the
+  one that matches `<html data-mode>`. Its shape (wide or square) follows the light logo, so the two never disagree on
+  whether the name is printed.
+
+  Usage: render 'site-logo', logo: section.settings.logo, logo_dark: section.settings.logo_dark, show_name: true,
+         image_class: 'atlas-brand__logo', sizes: '160px', loading: 'eager'
+{%- endcomment -%}
+{%- liquid
+  assign print_name = true
+  assign logo_alt = ''
+  if logo != blank
+    assign logo_ratio = logo.aspect_ratio | default: 1 | times: 1.0
+    if logo_ratio > 1.34 or logo_ratio < 0.75
+      assign print_name = false
+      assign logo_alt = shop.name
+    endif
+  endif
+  if show_name
+    assign print_name = true
+    assign logo_alt = ''
+  endif
+  assign light_class = image_class
+  if logo_dark != blank
+    assign light_class = image_class | append: ' atlas-logo--light'
+  endif
+  assign dark_class = image_class | append: ' atlas-logo--dark'
+-%}
+{%- if logo != blank -%}
+  {{ logo | image_url: width: 400 | image_tag: width: logo.width, height: logo.height, class: light_class, widths: '120,200,280,400', sizes: sizes, alt: logo_alt, loading: loading }}
+  {%- if logo_dark != blank -%}
+    {{ logo_dark | image_url: width: 400 | image_tag: width: logo_dark.width, height: logo_dark.height, class: dark_class, widths: '120,200,280,400', sizes: sizes, alt: logo_alt, loading: loading }}
+  {%- endif -%}
+{%- endif -%}
+{%- if print_name -%}
+  <span class="atlas-brand__name">{{ shop.name | escape }}</span>
+{%- endif -%}

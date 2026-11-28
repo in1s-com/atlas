@@ -1,0 +1,33 @@
+{
+  "name": "Header group",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "settings": {
+        "show_announcement": true,
+        "text": "Version 1.0 is out.",
+        "link_text": "See what changed",
+        "link": "",
+        "dismissible": true,
+        "surface": "accent"
+      }
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "logo_height": 28,
+        "show_site_name": true,
+        "show_version": true,
+        "version_label": "v1.0.0",
+        "menu": "docs-header",
+        "show_search": true,
+        "search_label": "Search docs",
+        "show_mode_toggle": true
+      }
+    }
+  },
+  "order": [
+    "announcement-bar",
+    "header"
+  ]
+}

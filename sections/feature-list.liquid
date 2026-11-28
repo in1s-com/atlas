@@ -1,0 +1,198 @@
+{%- comment -%}
+  feature-list.liquid
+  A compact list of what else is included: each block reads "Title — detail" in a grid of 2 or 3 columns (one column
+  when the section is narrower than 640px, a container query). On the Panel background by default, as a rounded panel.
+{%- endcomment -%}
+{%- liquid
+  assign padding_top = section.settings.padding_top | default: 0 | times: 1
+  assign padding_bottom = section.settings.padding_bottom | default: 0 | times: 1
+  assign surface = section.settings.surface | default: 'surface' | escape
+  assign width = section.settings.width | default: 'wide' | escape
+  assign columns = section.settings.columns | default: 3 | times: 1
+-%}
+<section class="atlas-section atlas-features-section" style="--atlas-pt: {{ padding_top }}px; --atlas-pb: {{ padding_bottom }}px;" {{ section.in1s_attributes }}>
+  <div class="atlas-container atlas-container--{{ width }}">
+    <div class="atlas-band atlas-surface--{{ surface }}{% if surface != 'page' %} atlas-band--panel{% endif %}">
+      {%- render 'section-intro', intro_heading: section.settings.heading, intro_text: section.settings.text, intro_size: 'sm' -%}
+      {%- if section.blocks.size > 0 -%}
+        <div class="atlas-feature-list-frame">
+          <ul class="atlas-feature-list" role="list" style="--atlas-columns: {{ columns }};">
+            {%- for block in section.blocks -%}
+              <li class="atlas-feature-list__item" {{ block.in1s_attributes }}>
+                <strong class="atlas-feature-list__title" data-setting-id="title" data-setting-type="text">{{ block.settings.title | escape }}</strong>
+                {%- if block.settings.detail != blank -%}
+                  <span class="atlas-feature-list__dash" aria-hidden="true"> — </span>
+                  <span class="atlas-visually-hidden">: </span>
+                  <span data-setting-id="detail" data-setting-type="text">{{ block.settings.detail | escape }}</span>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- elsif is_editing -%}
+        <p class="atlas-editor-note">{{ 'sections.feature-list.empty' | t }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.feature-list.name",
+  "tag": "div",
+  "class": "atlas-section-wrap",
+  "max_blocks": 18,
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Also included",
+      "label": "t:sections.all.heading.label",
+      "info": "t:sections.all.optional.info"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:sections.all.text.label",
+      "info": "t:sections.all.optional.info"
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "default": "3",
+      "label": "t:sections.feature-list.settings.columns.label",
+      "options": [
+        {
+          "value": "2",
+          "label": "t:sections.feature-list.settings.columns.options__1.label"
+        },
+        {
+          "value": "3",
+          "label": "t:sections.feature-list.settings.columns.options__2.label"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.layout.content"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "default": "wide",
+      "label": "t:sections.all.width.label",
+      "info": "t:sections.all.width.info",
+      "options": [
+        {
+          "value": "content",
+          "label": "t:sections.all.width.options__1.label"
+        },
+        {
+          "value": "wide",
+          "label": "t:sections.all.width.options__2.label"
+        },
+        {
+          "value": "full",
+          "label": "t:sections.all.width.options__3.label"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "surface",
+      "default": "surface",
+      "label": "t:sections.all.surface.label",
+      "info": "t:sections.all.surface.info",
+      "options": [
+        {
+          "value": "page",
+          "label": "t:sections.all.surface.options__1.label"
+        },
+        {
+          "value": "surface",
+          "label": "t:sections.all.surface.options__2.label"
+        },
+        {
+          "value": "accent",
+          "label": "t:sections.all.surface.options__3.label"
+        },
+        {
+          "value": "inverse",
+          "label": "t:sections.all.surface.options__4.label"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "label": "t:sections.all.padding_top.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 16,
+      "label": "t:sections.all.padding_bottom.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "t:sections.feature-list.blocks.feature.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "default": "Search",
+          "label": "t:sections.feature-list.blocks.feature.settings.title.label"
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "default": "on every page, with a keyboard shortcut",
+          "label": "t:sections.feature-list.blocks.feature.settings.detail.label",
+          "info": "t:sections.all.optional.info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.feature-list.presets.preset_1",
+      "blocks": [
+        {
+          "type": "feature"
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "Dark mode",
+            "detail": "follows the reader's device"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "Print layout",
+            "detail": "clean pages on paper and in PDF"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

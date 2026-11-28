@@ -1,0 +1,22 @@
+{
+  "handle": "docs-footer",
+  "title": {
+    "en": "Docs footer"
+  },
+  "links": [
+    {
+      "title": {
+        "en": "Changelog"
+      },
+      "type": "http_link",
+      "value": "/changelog"
+    },
+    {
+      "title": {
+        "en": "Contact"
+      },
+      "type": "http_link",
+      "value": "/pages/contact"
+    }
+  ]
+}

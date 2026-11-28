@@ -1,0 +1,108 @@
+{%- comment -%}
+  docs-sidebar.liquid
+  The documentation navigation, a pure nav: the header renders it inside the drawer (<1024px) and a doc page's
+  shell renders it as its sidebar column. Both read the theme settings `sidebar_menu` and `collapsible_groups`, so the
+  two copies cannot disagree.
+
+  The menu: a top-level link WITH children is a group, titled by the link (its own target is ignored: the panel needs
+  one, so it is the group's first page). A top-level link with none is a plain item. Children nest at most 5 levels
+  deep (the menu's own limit); levels below a group's own list are indented with a rule (docs-sidebar-links).
+  The current page carries `aria-current="page"` (`link.active`). With collapsible groups, each group is a native
+  <details>, open when it holds the current page at any depth (computed here: `link.child_active` reads one level).
+  When the current page is in no group (the landing, a page outside the menu), the first group opens, so the
+  sidebar never shows group titles alone.
+
+  Params (pass both explicitly):
+  - id_prefix: prefix for the group label ids, unique per copy on the page ('atlas-drawer', 'atlas-rail').
+  - print_nav_map: true to also print `<script type="application/json" id="atlas-nav-map">`, a JSON array whose
+    first item is null and each other item `[url, group title]` (a plain item's group is ''), for the search overlay
+    to group results by sidebar group. Exactly ONE copy per page prints it: the header's.
+
+  SCOPE NOTE: in this engine `render` shares variables with its caller in both directions, so every variable assigned
+  here is prefixed `atlas_sidebar_` to stay clear of the caller's.
+
+  Usage: {%- render 'docs-sidebar', id_prefix: 'atlas-rail', print_nav_map: false -%}
+{%- endcomment -%}
+{%- liquid
+  assign atlas_sidebar_links = settings.sidebar_menu.links
+  assign atlas_sidebar_collapsible = false
+  if settings.collapsible_groups == 'all'
+    assign atlas_sidebar_collapsible = true
+  endif
+  assign atlas_sidebar_prefix = id_prefix | default: 'atlas-nav'
+  assign atlas_sidebar_map = ''
+  assign atlas_sidebar_open_groups = ''
+  assign atlas_sidebar_plain_open = false
+-%}
+{%- comment -%}
+  First pass: the URL→group map, and which groups hold the current page (",2,4," by position in the menu).
+{%- endcomment -%}
+{%- for link in atlas_sidebar_links -%}
+  {%- if link.links != blank -%}
+    {%- capture atlas_sidebar_group_title -%}{{ link.title }}{%- endcapture -%}
+    {%- assign atlas_sidebar_group_open = false -%}
+    {%- capture atlas_sidebar_group_map -%}
+      {%- for level2 in link.links -%}
+        {%- if level2.active -%}{%- assign atlas_sidebar_group_open = true -%}{%- endif -%},[{{ level2.url | json }},{{ atlas_sidebar_group_title | json }}]
+        {%- for level3 in level2.links -%}
+          {%- if level3.active -%}{%- assign atlas_sidebar_group_open = true -%}{%- endif -%},[{{ level3.url | json }},{{ atlas_sidebar_group_title | json }}]
+          {%- for level4 in level3.links -%}
+            {%- if level4.active -%}{%- assign atlas_sidebar_group_open = true -%}{%- endif -%},[{{ level4.url | json }},{{ atlas_sidebar_group_title | json }}]
+            {%- for level5 in level4.links -%}
+              {%- if level5.active -%}{%- assign atlas_sidebar_group_open = true -%}{%- endif -%},[{{ level5.url | json }},{{ atlas_sidebar_group_title | json }}]
+            {%- endfor -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- assign atlas_sidebar_map = atlas_sidebar_map | append: atlas_sidebar_group_map -%}
+    {%- if atlas_sidebar_group_open -%}
+      {%- assign atlas_sidebar_open_groups = atlas_sidebar_open_groups | append: ',' | append: forloop.index | append: ',' -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- capture atlas_sidebar_plain_entry -%},[{{ link.url | json }},""]{%- endcapture -%}
+    {%- assign atlas_sidebar_map = atlas_sidebar_map | append: atlas_sidebar_plain_entry -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if atlas_sidebar_links != blank -%}
+  <nav class="atlas-sidebar" aria-label="{{ 'accessibility.documentation_navigation' | t }}">
+    {%- assign atlas_sidebar_first_group = true -%}
+    {%- for link in atlas_sidebar_links -%}
+      {%- if link.links != blank -%}
+        {%- if atlas_sidebar_plain_open -%}</ul>{%- assign atlas_sidebar_plain_open = false -%}{%- endif -%}
+        {%- capture atlas_sidebar_group_key -%},{{ forloop.index }},{%- endcapture -%}
+        {%- assign atlas_sidebar_group_open = false -%}
+        {%- if atlas_sidebar_open_groups contains atlas_sidebar_group_key -%}
+          {%- assign atlas_sidebar_group_open = true -%}
+        {%- elsif atlas_sidebar_open_groups == blank and atlas_sidebar_first_group -%}
+          {%- assign atlas_sidebar_group_open = true -%}
+        {%- endif -%}
+        {%- assign atlas_sidebar_first_group = false -%}
+        {%- assign atlas_sidebar_label_id = atlas_sidebar_prefix | append: '-group-' | append: forloop.index -%}
+        {%- if atlas_sidebar_collapsible -%}
+          <details class="atlas-sidebar__group atlas-sidebar__group--collapsible"{% if atlas_sidebar_group_open %} open{% endif %}>
+            <summary class="atlas-sidebar__label" id="{{ atlas_sidebar_label_id }}">
+              <span>{{ link.title | escape }}</span>
+              {%- render 'icon', icon: 'chevron-down', class: 'atlas-sidebar__chevron' -%}
+            </summary>
+            {%- render 'docs-sidebar-links', links: link.links, depth: 2, labelled_by: atlas_sidebar_label_id -%}
+          </details>
+        {%- else -%}
+          <div class="atlas-sidebar__group">
+            <p class="atlas-sidebar__label" id="{{ atlas_sidebar_label_id }}">{{ link.title | escape }}</p>
+            {%- render 'docs-sidebar-links', links: link.links, depth: 2, labelled_by: atlas_sidebar_label_id -%}
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        {%- unless atlas_sidebar_plain_open -%}<ul class="atlas-sidebar__list atlas-sidebar__list--plain" role="list">{%- assign atlas_sidebar_plain_open = true -%}{%- endunless -%}
+        <li class="atlas-sidebar__item">
+          <a class="atlas-sidebar__link" href="{{ link.url | escape }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if atlas_sidebar_plain_open -%}</ul>{%- endif -%}
+  </nav>
+  {%- if print_nav_map -%}
+    <script type="application/json" id="atlas-nav-map">[null{{ atlas_sidebar_map }}]</script>
+  {%- endif -%}
+{%- endif -%}

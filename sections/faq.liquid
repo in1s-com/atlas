@@ -1,0 +1,204 @@
+{%- comment -%}
+  faq.liquid
+  Questions and answers as native disclosures (<details>): they work without scripts, the browser's find-in-page opens
+  a closed answer that matches, and they print open. Each block is one question (plain text) and its answer (rich
+  text, the platform's sanitised HTML, printed as it is).
+
+  With `structured_data` on, the section also prints FAQPage JSON-LD of its own questions and answers (every value
+  through `json`, answers as plain text). Turn it off when the page is not the site's canonical FAQ.
+{%- endcomment -%}
+{%- liquid
+  assign padding_top = section.settings.padding_top | default: 0 | times: 1
+  assign padding_bottom = section.settings.padding_bottom | default: 0 | times: 1
+  assign surface = section.settings.surface | default: 'page' | escape
+  assign width = section.settings.width | default: 'content' | escape
+-%}
+<section class="atlas-section atlas-faq-section" style="--atlas-pt: {{ padding_top }}px; --atlas-pb: {{ padding_bottom }}px;" {{ section.in1s_attributes }}>
+  <div class="atlas-container atlas-container--{{ width }}">
+    <div class="atlas-band atlas-surface--{{ surface }}{% if surface != 'page' %} atlas-band--panel{% endif %}">
+      {%- render 'section-intro', intro_heading: section.settings.heading, intro_text: section.settings.text, intro_size: 'md' -%}
+      {%- if section.blocks.size > 0 -%}
+        <div class="atlas-faq">
+          {%- for block in section.blocks -%}
+            <details class="atlas-faq__item"{% if forloop.first and section.settings.open_first %} open{% endif %} {{ block.in1s_attributes }}>
+              <summary class="atlas-faq__question">
+                <span data-setting-id="question" data-setting-type="text">{{ block.settings.question | escape }}</span>
+                {%- render 'icon', icon: 'chevron-down', class: 'atlas-faq__chevron' -%}
+              </summary>
+              <div class="atlas-faq__answer atlas-prose" data-setting-id="answer" data-setting-type="richtext">{{ block.settings.answer }}</div>
+            </details>
+          {%- endfor -%}
+        </div>
+        {%- if section.settings.structured_data -%}
+          <script type="application/ld+json">
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              "mainEntity": [
+                {%- for block in section.blocks -%}
+                  {
+                    "@type": "Question",
+                    "name": {{ block.settings.question | json }},
+                    "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_html | strip | json }} }
+                  }{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              ]
+            }
+          </script>
+        {%- endif -%}
+      {%- elsif is_editing -%}
+        <p class="atlas-editor-note">{{ 'sections.faq.empty' | t }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.faq.name",
+  "tag": "div",
+  "class": "atlas-section-wrap",
+  "max_blocks": 24,
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Frequently asked questions",
+      "label": "t:sections.all.heading.label",
+      "info": "t:sections.all.optional.info"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:sections.all.text.label",
+      "info": "t:sections.all.optional.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "default": false,
+      "label": "t:sections.faq.settings.open_first.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "structured_data",
+      "default": true,
+      "label": "t:sections.faq.settings.structured_data.label",
+      "info": "t:sections.faq.settings.structured_data.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.layout.content"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "default": "content",
+      "label": "t:sections.all.width.label",
+      "info": "t:sections.all.width.info",
+      "options": [
+        {
+          "value": "content",
+          "label": "t:sections.all.width.options__1.label"
+        },
+        {
+          "value": "wide",
+          "label": "t:sections.all.width.options__2.label"
+        },
+        {
+          "value": "full",
+          "label": "t:sections.all.width.options__3.label"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "surface",
+      "default": "page",
+      "label": "t:sections.all.surface.label",
+      "info": "t:sections.all.surface.info",
+      "options": [
+        {
+          "value": "page",
+          "label": "t:sections.all.surface.options__1.label"
+        },
+        {
+          "value": "surface",
+          "label": "t:sections.all.surface.options__2.label"
+        },
+        {
+          "value": "accent",
+          "label": "t:sections.all.surface.options__3.label"
+        },
+        {
+          "value": "inverse",
+          "label": "t:sections.all.surface.options__4.label"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 24,
+      "label": "t:sections.all.padding_top.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 48,
+      "label": "t:sections.all.padding_bottom.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "t:sections.faq.blocks.question.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "default": "Where do I start?",
+          "label": "t:sections.faq.blocks.question.settings.question.label"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "default": "<p>Read the introduction, then follow the quick start. Each page links to the next one.</p>",
+          "label": "t:sections.faq.blocks.question.settings.answer.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.faq.presets.preset_1",
+      "blocks": [
+        {
+          "type": "question"
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How do I report a mistake in the docs?",
+            "answer": "<p>Use the feedback at the foot of any page, or contact us. Tell us which page and what you expected to read.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

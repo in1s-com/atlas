@@ -1,0 +1,538 @@
+{% comment %}
+  Form Fields Auto-Render Snippet
+  Usage: {% render 'form-fields', form: form %}
+
+  Renders all fields from a dynamic form with proper HTML inputs,
+  labels, error messages, repeater support, calculated fields,
+  conditional logic, and CAPTCHA widget.
+{% endcomment %}
+
+{% for field in form.fields %}
+  {% unless field.type == 'header' or field.type == 'paragraph' %}
+
+    {%- comment -%}
+      A field the server resolved hidden renders its live controls DISABLED and marked: hidden alone
+      would keep `required` on a control nobody can see, and a visitor without JavaScript could never submit. The
+      condition script re-enables exactly the controls carrying `data-condition-disabled`, so never add the marker to
+      a control the theme disables for its own reasons. The repeater's <template> row never carries it.
+    {%- endcomment -%}
+    {%- assign condition_disabled = '' -%}
+    {%- if field.conditions -%}{%- unless field.visible? -%}{%- assign condition_disabled = 'disabled data-condition-disabled' -%}{%- endunless -%}{%- endif -%}
+
+    {%- comment -%} Conditional field wrapper {%- endcomment -%}
+    {% if field.conditions %}
+      <div class="form-field form-field--conditional" data-conditions='{{ field.conditions | json }}' data-form-handle='{{ form.handle }}' data-field-id='{{ field.id | escape }}' data-form-fields='{{ form.fields | map: "id" | json }}' {% unless field.visible? %}style="display:none"{% endunless %}>
+    {% else %}
+      <div class="form-field form-field--{{ field.type }}">
+    {% endif %}
+
+      {%- comment -%} Field Label {%- endcomment -%}
+      {% unless field.type == 'hidden' or field.type == 'checkbox' or field.type == 'entity_reference' or field.type == 'submission_reference' %}
+        <label class="form-field__label" for="{{ field.html_id }}">
+          {{ field.label | escape }}
+          {% if field.required? %}<span class="form-field__required" aria-hidden="true">*</span>{% endif %}
+        </label>
+      {% endunless %}
+
+      {%- comment -%} Field Input by Type {%- endcomment -%}
+      {% case field.type %}
+
+        {% when 'text', 'email', 'tel', 'url', 'number', 'date', 'datetime', 'time' %}
+          <input
+            type="{{ field.html_type }}"
+            id="{{ field.html_id }}"
+            name="{{ field.name }}"
+            {{ condition_disabled }}
+            value="{{ field.value | escape }}"
+            placeholder="{{ field.placeholder | escape }}"
+            {% if field.required? %}required{% endif %}
+            {% if field.min %}min="{{ field.min }}"{% endif %}
+            {% if field.max %}max="{{ field.max }}"{% endif %}
+            {% if field.step %}step="{{ field.step }}"{% endif %}
+            class="form-field__input"
+            {% if field.error != blank %}aria-invalid="true" aria-describedby="{{ field.html_id }}-error"{% endif %}
+          />
+
+        {% when 'textarea' %}
+          <textarea
+            id="{{ field.html_id }}"
+            name="{{ field.name }}"
+            {{ condition_disabled }}
+            placeholder="{{ field.placeholder | escape }}"
+            {% if field.required? %}required{% endif %}
+            rows="4"
+            class="form-field__textarea"
+            {% if field.error != blank %}aria-invalid="true" aria-describedby="{{ field.html_id }}-error"{% endif %}
+          >{{ field.value | escape }}</textarea>
+
+        {% when 'select' %}
+          <select
+            id="{{ field.html_id }}"
+            name="{{ field.name }}"
+            {{ condition_disabled }}
+            {% if field.required? %}required{% endif %}
+            class="form-field__select"
+            {% if field.error != blank %}aria-invalid="true" aria-describedby="{{ field.html_id }}-error"{% endif %}
+          >
+            <option value="">{% if field.placeholder != blank %}{{ field.placeholder | escape }}{% else %}{{ 'forms.select_placeholder' | t }}{% endif %}</option>
+            {% for option in field.options %}
+              <option value="{{ option.value | escape }}" {% if field.value == option.value %}selected{% endif %}>
+                {{ option.label | escape }}
+              </option>
+            {% endfor %}
+          </select>
+
+        {% when 'radio' %}
+          <div class="form-field__radio-group">
+            {% for option in field.options %}
+              <label class="form-field__radio-option">
+                <input
+                  type="radio"
+                  name="{{ field.name }}"
+                  {{ condition_disabled }}
+                  value="{{ option.value | escape }}"
+                  {% if field.value == option.value %}checked{% endif %}
+                  {% if field.required? %}required{% endif %}
+                />
+                <span>{{ option.label | escape }}</span>
+              </label>
+            {% endfor %}
+          </div>
+
+        {% when 'checkbox' %}
+          <label class="form-field__checkbox-label">
+            <input
+              type="checkbox"
+              id="{{ field.html_id }}"
+              name="{{ field.name }}"
+              {{ condition_disabled }}
+              value="1"
+              {% if field.value %}checked{% endif %}
+            />
+            <span>{{ field.label | escape }}</span>
+            {% if field.required? %}<span class="form-field__required" aria-hidden="true">*</span>{% endif %}
+          </label>
+
+        {% when 'checkbox_group' %}
+          <div class="form-field__checkbox-group">
+            {% for option in field.options %}
+              <label class="form-field__checkbox-option">
+                <input
+                  type="checkbox"
+                  name="{{ field.name }}[]"
+                  {{ condition_disabled }}
+                  value="{{ option.value | escape }}"
+                  {% if field.values contains option.value %}checked{% endif %}
+                />
+                <span>{{ option.label | escape }}</span>
+              </label>
+            {% endfor %}
+          </div>
+
+        {% when 'file' %}
+          <input
+            type="file"
+            id="{{ field.html_id }}"
+            name="{{ field.name }}"
+            {{ condition_disabled }}
+            {% if field.required? %}required{% endif %}
+            class="form-field__file"
+            {% if field.error != blank %}aria-invalid="true" aria-describedby="{{ field.html_id }}-error"{% endif %}
+          />
+
+        {% when 'hidden' %}
+          <input
+            type="hidden"
+            name="{{ field.name }}"
+            {{ condition_disabled }}
+            value="{{ field.resolved_value | default: field.value | default: field.default | escape }}"
+          />
+
+        {% when 'entity_reference', 'submission_reference' %}
+          <input
+            type="hidden"
+            name="{{ field.name }}"
+            {{ condition_disabled }}
+            id="field-{{ field.id }}"
+            value="{{ field.resolved_value | default: field.value | default: field.default | escape }}"
+          />
+
+        {% when 'repeater' %}
+          <div class="form-field__repeater" data-repeater data-repeater-name="{{ field.name }}" data-min-rows="{{ field.min_rows }}" data-max-rows="{{ field.max_rows }}">
+            {%- comment -%}
+              A failed submit's re-render brings back the rows the visitor filled in (`field.rows`, empty on any other
+              render), padded with blank rows up to min_rows. The <template> copy is always blank.
+            {%- endcomment -%}
+            {%- assign row_count = field.rows.size -%}
+            {%- if row_count < field.min_rows -%}{%- assign row_count = field.min_rows -%}{%- endif -%}
+            <div class="form-field__repeater-rows">
+              {% for i in (1..row_count) %}
+                {% render 'form-repeater-row', field: field, row: forloop.index0, row_data: field.rows[forloop.index0], condition_disabled: condition_disabled %}
+              {% endfor %}
+            </div>
+            <template data-repeater-template>{% render 'form-repeater-row', field: field, row: 0, row_data: nil, condition_disabled: '' %}</template>
+            <button type="button" class="form-field__repeater-add" data-repeater-add>{{ 'forms.add_row' | t }}</button>
+          </div>
+
+        {% when 'calculated' %}
+          {%- comment -%}
+            The server computes a calculated field on submit, and the formula is never on the page, so nothing here
+            can update it as the visitor types. `computed_value` is set only on a failed submit's re-render, over the
+            values the visitor posted; every other render says the value is calculated on submit, and the script below
+            puts that text back once the visitor changes a value.
+          {%- endcomment -%}
+          {%- assign calculated_pending = 'forms.calculated_pending' | t -%}
+          <output
+            id="{{ field.html_id }}"
+            class="form-field__calculated"
+            data-calculated-pending="{{ calculated_pending | escape }}"
+          >{% if field.computed_value != nil %}{{ field.computed_value | round: field.precision | escape }}{% else %}{{ calculated_pending | escape }}{% endif %}</output>
+
+      {% endcase %}
+
+      {%- comment -%} Info text sits under the input, so fields with and without it stay aligned. {%- endcomment -%}
+      {% if field.info != blank and field.type != 'hidden' and field.type != 'entity_reference' and field.type != 'submission_reference' %}
+        <p class="form-field__info">{{ field.info | escape }}</p>
+      {% endif %}
+
+      {%- comment -%} Error Message {%- endcomment -%}
+      {% if field.error != blank %}
+        <p class="form-field__error" id="{{ field.html_id }}-error">{{ field.error | escape }}</p>
+      {% endif %}
+
+    </div>
+
+  {% endunless %}
+
+  {%- comment -%} Display-only types {%- endcomment -%}
+  {% if field.type == 'header' %}
+    <h3 class="form-field__header">{{ field.label | escape }}</h3>
+  {% endif %}
+  {% if field.type == 'paragraph' %}
+    <p class="form-field__paragraph">{{ field.info | default: field.label | escape }}</p>
+  {% endif %}
+
+{% endfor %}
+
+{%- comment -%} CAPTCHA: shared partial, also used by the hand-rolled sections {%- endcomment -%}
+{% render 'captcha-field', form: form %}
+
+{%- comment -%}
+  Repeater rows: every row is renamed to its POSITION after each add and each remove, so no two rows ever post the
+  same name (two inputs with one name reach the server as one value). Only the row segment right
+  after the field's own name is rewritten, so a sub-field id is never touched. An added row is cloned from the
+  pristine template, never from a rendered row: with min_rows 0 there is no row to clone, and a rendered row
+  carries whatever the visitor typed or checked into it.
+{%- endcomment -%}
+<script>
+(function() {
+  /* Everything below is scoped to THIS form. The snippet, script included, is emitted once per `{% form %}`, so with
+     two forms on a page each copy must bind to its own form only (captcha tokens, conditions, repeater rows).
+     `document.currentScript` is the script element being executed, valid because this IIFE runs synchronously during
+     parse. Outside a form it falls back to `document` rather than doing nothing. */
+  var scope = (document.currentScript && document.currentScript.closest('form')) || document;
+
+  /* Conditional logic. The server renders the first answer (a field it resolves hidden is hidden, its controls
+     disabled and marked) and this decides every answer after that, so it mirrors the server's resolution rule for
+     rule: which fields are hidden, a hidden source masking the fields that depend on it, malformed, self-referencing,
+     cyclic and unknown-source conditions forcing the field visible, and both sides normalised and compared as strings.
+     A field the server calls hidden is stored as ABSENT, so a divergence here would either lose what the visitor
+     typed or block the submit on a field they cannot see.
+
+     Values are read exactly as the browser would POST them: a checkbox or radio only when checked, a checkbox group
+     as the list of checked values, a repeater as its non-blank rows, a file as present when one is chosen, and a
+     DISABLED control not at all. A hidden field's controls are DISABLED, which is what drops `required` and every
+     other constraint while hidden (a disabled control is barred from constraint validation) and keeps its value out
+     of the submission, exactly as the server treats it; showing the field re-enables only what this disabled. */
+  function presentToken() { return {}; }
+
+  // Normalise a value as the server does: null -> '', bool -> '1'/'', a number in its integer or shortest form, a string
+  // trimmed, a list element-wise (a nested list or object is a present-token that equals nothing).
+  function normalise(value) {
+    if (value === null || value === undefined) return '';
+    if (typeof value === 'boolean') return value ? '1' : '';
+    if (typeof value === 'number') {
+      if (!isFinite(value)) return presentToken();
+      if (Math.abs(value) < 9007199254740992 && Math.floor(value) === value) return String(value === 0 ? 0 : value);
+      return String(value);
+    }
+    if (typeof value === 'string') return value.trim();
+    if (Array.isArray(value)) {
+      return value.map(function(element) {
+        return (element !== null && typeof element === 'object') ? presentToken() : normalise(element);
+      });
+    }
+    return presentToken();
+  }
+
+  function isBlank(value) { return value === '' || (Array.isArray(value) && value.length === 0); }
+
+  function matchesEquals(fieldValue, ruleValue) {
+    if (Array.isArray(fieldValue)) return fieldValue.length === 1 && fieldValue[0] === ruleValue;
+    return fieldValue === ruleValue;
+  }
+
+  function matchesContains(fieldValue, ruleValue) {
+    if (Array.isArray(fieldValue)) return fieldValue.indexOf(ruleValue) >= 0;
+    return typeof fieldValue === 'string' && typeof ruleValue === 'string' && fieldValue.indexOf(ruleValue) >= 0;
+  }
+
+  // A comparable form, as the server builds it: a number, a date or date-time (a date alone at its midnight) or a time, in one
+  // fixed-width form so text order is time order. Anything else, and two different kinds, order nothing.
+  function comparable(value) {
+    if (typeof value !== 'string') return null;
+    if (/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value)) return ['number', parseFloat(value)];
+    var date = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2})(?::(\d{2}))?)?$/.exec(value);
+    if (date) return ['datetime', date[1] + 'T' + (date[2] || '00:00') + ':' + (date[3] || '00')];
+    var time = /^(\d{2}:\d{2})(?::(\d{2}))?$/.exec(value);
+    if (time) return ['time', time[1] + ':' + (time[2] || '00')];
+    return null;
+  }
+
+  function compare(fieldValue, ruleValue) {
+    var left = comparable(fieldValue);
+    var right = comparable(ruleValue);
+    if (!left || !right || left[0] !== right[0]) return null;
+    return left[1] < right[1] ? -1 : (left[1] > right[1] ? 1 : 0);
+  }
+
+  function matchesBetween(fieldValue, lower, upper) {
+    var fromLower = compare(fieldValue, lower);
+    var toUpper = compare(fieldValue, upper);
+    return fromLower !== null && toUpper !== null && fromLower >= 0 && toUpper <= 0;
+  }
+
+  // A list answer matches when ANY of its values is in the rule's list; a single rule value reads as a list of one.
+  function matchesInList(fieldValue, ruleList) {
+    var allowed = (Array.isArray(ruleList) ? ruleList : [ruleList]).map(function(candidate) {
+      return Array.isArray(candidate) ? null : normalise(candidate);
+    }).filter(function(candidate) { return typeof candidate === 'string' && candidate !== ''; });
+    return (Array.isArray(fieldValue) ? fieldValue : [fieldValue]).some(function(answer) {
+      return typeof answer === 'string' && answer !== '' && allowed.indexOf(answer) >= 0;
+    });
+  }
+
+  function evaluateRule(rule, sourceValue) {
+    var fieldValue = normalise(sourceValue);
+    var ruleValue = normalise(rule.value);
+    var text = typeof fieldValue === 'string' && typeof ruleValue === 'string';
+    switch (rule.operator === undefined || rule.operator === null ? 'equals' : rule.operator) {
+      case 'equals': return matchesEquals(fieldValue, ruleValue);
+      case 'not_equals': return !matchesEquals(fieldValue, ruleValue);
+      case 'contains': return matchesContains(fieldValue, ruleValue);
+      case 'not_contains': return !matchesContains(fieldValue, ruleValue);
+      case 'starts_with': return text && fieldValue.slice(0, ruleValue.length) === ruleValue;
+      case 'ends_with': return text && (ruleValue === '' || fieldValue.slice(-ruleValue.length) === ruleValue);
+      case 'greater_than': return compare(fieldValue, ruleValue) === 1;
+      case 'less_than': return compare(fieldValue, ruleValue) === -1;
+      case 'between': return matchesBetween(fieldValue, ruleValue, normalise(rule.value_to));
+      case 'in_list': return matchesInList(fieldValue, rule.value);
+      case 'is_empty': return isBlank(fieldValue);
+      case 'is_not_empty': return !isBlank(fieldValue);
+    }
+    // The server refuses an unknown operator and forces the field visible - but only when evaluation reaches the rule:
+    // a `match: all` that already failed on an earlier rule hides the field.
+    throw new Error('Unknown condition operator');
+  }
+
+  // As on the server: `any` returns on the first met rule, `all` on the first unmet one, and any other
+  // match word meets nothing.
+  function conditionsMet(conditions, valueOf) {
+    // A list or map `match` fails the server's string cast, which throws: forced visible, like an unknown operator.
+    if (conditions.match !== null && typeof conditions.match === 'object') throw new Error('Unreadable match');
+    var match = String(conditions.match === undefined || conditions.match === null ? 'all' : conditions.match).toLowerCase();
+    for (var i = 0; i < conditions.rules.length; i++) {
+      var met = evaluateRule(conditions.rules[i], valueOf(conditions.rules[i].field));
+      if (match === 'any' && met) return true;
+      if (match === 'all' && !met) return false;
+    }
+    return match === 'all';
+  }
+
+  // The value the browser would POST for a field, or null when it would post nothing.
+  function postedValue(form, handle, id) {
+    var base = 'form_' + handle + '[' + id + ']';
+    var controls = Array.prototype.filter.call(form.querySelectorAll('[name]'), function(control) {
+      return !control.disabled && (control.name === base || control.name.indexOf(base + '[') === 0);
+    });
+    if (controls.length === 0) return null;
+
+    var first = controls[0];
+    if (first.name === base + '[]') {
+      var checked = controls.filter(function(control) { return control.checked; });
+      return checked.length ? checked.map(function(control) { return control.value; }) : null;
+    }
+    if (first.name !== base) {
+      var rows = {};
+      controls.forEach(function(control) {
+        var index = /^\[(\d+)\]/.exec(control.name.slice(base.length));
+        if (!index) return;
+        var filled = control.type === 'checkbox' ? control.checked : normalise(control.value) !== '';
+        rows[index[1]] = rows[index[1]] || filled;
+      });
+      var present = Object.keys(rows).filter(function(key) { return rows[key]; });
+      // Rows the visitor left blank still POST, and the server drops them to an empty list, not to absent.
+      return present.map(presentToken);
+    }
+    if (first.type === 'checkbox' || first.type === 'radio') {
+      var chosen = controls.filter(function(control) { return control.checked; })[0];
+      return chosen ? chosen.value : null;
+    }
+    if (first.type === 'file') return first.files && first.files.length ? presentToken() : null;
+    // A textarea's value holds "\n" line breaks, and the browser SUBMITS them as "\r\n".
+    if (first.tagName === 'TEXTAREA') return first.value.replace(/\r?\n/g, '\r\n');
+    return first.value;
+  }
+
+  function resolveVisibility(form, handle, wrappers, knownIds) {
+    var conditionsById = {};
+    var forced = {};
+    wrappers.forEach(function(wrapper) {
+      var id = wrapper.getAttribute('data-field-id');
+      var conditions;
+      try { conditions = JSON.parse(wrapper.getAttribute('data-conditions')); } catch (e) { forced[id] = true; return; }
+      // A rules OBJECT is read by its values, as the server's `foreach` reads it (a write through the API can store one).
+      var rules = conditions && conditions.rules;
+      if (rules !== null && typeof rules === 'object' && !Array.isArray(rules)) {
+        rules = Object.keys(rules).map(function(key) { return rules[key]; });
+      }
+      if (!Array.isArray(rules) || rules.length === 0) return;
+      conditionsById[id] = { match: conditions.match, rules: rules };
+      rules.forEach(function(rule) {
+        if (rule === null || typeof rule !== 'object' || Array.isArray(rule) || typeof rule.field !== 'string'
+          || rule.field === id || knownIds.indexOf(rule.field) < 0) {
+          forced[id] = true;
+        }
+      });
+    });
+
+    // A field on a cycle of two or more conditions is forced visible, as on the server.
+    function reaches(from, target, seen) {
+      var conditions = conditionsById[from];
+      if (!conditions) return false;
+      return conditions.rules.some(function(rule) {
+        var next = rule && rule.field;
+        if (typeof next !== 'string' || next === from) return false;
+        if (next === target) return true;
+        if (seen[next]) return false;
+        seen[next] = true;
+        return reaches(next, target, seen);
+      });
+    }
+    Object.keys(conditionsById).forEach(function(id) {
+      if (reaches(id, id, {})) forced[id] = true;
+    });
+
+    var visible = {};
+    function isVisible(id) {
+      if (visible.hasOwnProperty(id)) return visible[id];
+      if (!conditionsById[id] || forced[id]) return (visible[id] = true);
+      visible[id] = true;
+      try {
+        visible[id] = conditionsMet(conditionsById[id], function(source) {
+          return conditionsById[source] && !isVisible(source) ? null : postedValue(form, handle, source);
+        });
+      } catch (e) {
+        forced[id] = true;
+        visible[id] = true;
+      }
+      return visible[id];
+    }
+    Object.keys(conditionsById).forEach(isVisible);
+    return visible;
+  }
+
+  function applyVisibility(wrapper, show) {
+    wrapper.style.display = show ? '' : 'none';
+    wrapper.querySelectorAll('input, select, textarea, button').forEach(function(control) {
+      if (!show && !control.disabled) {
+        control.disabled = true;
+        control.setAttribute('data-condition-disabled', '');
+      } else if (show && control.hasAttribute('data-condition-disabled')) {
+        control.disabled = false;
+        control.removeAttribute('data-condition-disabled');
+      }
+    });
+  }
+
+  function evaluateConditions() {
+    var wrappers = Array.prototype.slice.call(scope.querySelectorAll('[data-conditions]'));
+    if (wrappers.length === 0) return;
+    var form = wrappers[0].closest('form');
+    if (!form) return;
+    var handle = wrappers[0].getAttribute('data-form-handle');
+    var knownIds;
+    try { knownIds = JSON.parse(wrappers[0].getAttribute('data-form-fields')) || []; } catch (e) { knownIds = []; }
+
+    // Enable everything this script disabled, so a source's value is read as the visitor last set it; the final
+    // pass below disables whatever is hidden again.
+    wrappers.forEach(function(wrapper) { applyVisibility(wrapper, true); });
+    var visible = resolveVisibility(form, handle, wrappers, knownIds);
+    // Resolved hidden sources were masked through `isVisible`, so hiding now changes no answer above.
+    wrappers.forEach(function(wrapper) {
+      var id = wrapper.getAttribute('data-field-id');
+      applyVisibility(wrapper, !visible.hasOwnProperty(id) || visible[id]);
+    });
+  }
+
+  scope.addEventListener('input', evaluateConditions);
+  scope.addEventListener('change', evaluateConditions);
+  evaluateConditions();
+
+  // Repeater add/remove
+  scope.querySelectorAll('[data-repeater]').forEach(function(repeater) {
+    var maxRows = parseInt(repeater.getAttribute('data-max-rows') || '50');
+    var addBtn = repeater.querySelector('[data-repeater-add]');
+    var container = repeater.querySelector('.form-field__repeater-rows');
+    var template = repeater.querySelector('[data-repeater-template]');
+    var name = repeater.getAttribute('data-repeater-name') || '';
+
+    /* Rename each row to its position; the name check is defensive - every named row input sits under it. */
+    function renumber() {
+      container.querySelectorAll('[data-repeater-row]').forEach(function(row, index) {
+        row.querySelectorAll('[name]').forEach(function(inp) {
+          if (inp.name.indexOf(name + '[') === 0) {
+            inp.name = name + inp.name.slice(name.length).replace(/^\[\d+\]/, '[' + index + ']');
+          }
+        });
+      });
+    }
+
+    if (addBtn && container && template) {
+      addBtn.addEventListener('click', function() {
+        if (container.querySelectorAll('[data-repeater-row]').length >= maxRows) return;
+        container.appendChild(template.content.firstElementChild.cloneNode(true));
+        renumber();
+        evaluateConditions();
+        resetCalculated();
+      });
+    }
+
+    container && container.addEventListener('click', function(e) {
+      if (e.target.matches('[data-repeater-remove]')) {
+        var rows = container.querySelectorAll('[data-repeater-row]');
+        var minRows = parseInt(repeater.getAttribute('data-min-rows') || '1');
+        if (rows.length > minRows) {
+          e.target.closest('[data-repeater-row]').remove();
+          renumber();
+          evaluateConditions();
+          resetCalculated();
+        }
+      }
+    });
+  });
+
+  /* A calculated field shows a value only on a failed submit's re-render, computed by the server over what was posted.
+     Once the visitor changes a value, or adds or removes a repeater row, that value describes values they no longer
+     have, so it goes back to its pending text. Nothing recomputes it here: the formula is never on the page. */
+  function resetCalculated() {
+    scope.querySelectorAll('[data-calculated-pending]').forEach(function(output) {
+      output.textContent = output.getAttribute('data-calculated-pending');
+    });
+  }
+
+  scope.addEventListener('input', resetCalculated);
+  scope.addEventListener('change', resetCalculated);
+
+})();
+</script>

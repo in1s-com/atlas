@@ -1,0 +1,221 @@
+{%- comment -%}
+  card-grid.liquid
+  Entry points into the docs: each block is a card with a title, a short text and a link. The whole card is the link:
+  the title's anchor stretches over the card with a pseudo-element, so there is ONE link per card for assistive
+  technology, named by the title. A card with no link renders as a plain card. Columns: 2, 3 or 4 on wide screens,
+  fewer as the section narrows (a container query), one under 640px. Card titles are h3 under the section's h2, and
+  h2 when the section has no heading, so the outline never skips a level.
+{%- endcomment -%}
+{%- liquid
+  assign padding_top = section.settings.padding_top | default: 0 | times: 1
+  assign padding_bottom = section.settings.padding_bottom | default: 0 | times: 1
+  assign surface = section.settings.surface | default: 'page' | escape
+  assign width = section.settings.width | default: 'wide' | escape
+  assign columns = section.settings.columns | default: 3 | times: 1
+  assign card_heading = 'h3'
+  if section.settings.heading == blank
+    assign card_heading = 'h2'
+  endif
+-%}
+<section class="atlas-section atlas-link-grid-section" style="--atlas-pt: {{ padding_top }}px; --atlas-pb: {{ padding_bottom }}px;" {{ section.in1s_attributes }}>
+  <div class="atlas-container atlas-container--{{ width }}">
+    <div class="atlas-band atlas-surface--{{ surface }}{% if surface != 'page' %} atlas-band--panel{% endif %}">
+      {%- render 'section-intro', intro_heading: section.settings.heading, intro_text: section.settings.text, intro_size: 'md' -%}
+      {%- if section.blocks.size > 0 -%}
+        <div class="atlas-link-grid-frame">
+          <ul class="atlas-link-grid" role="list" style="--atlas-columns: {{ columns }};">
+            {%- for block in section.blocks -%}
+              <li class="atlas-link-card{% if block.settings.link != blank %} atlas-link-card--link{% endif %}" {{ block.in1s_attributes }}>
+                <{{ card_heading }} class="atlas-link-card__title">
+                  {%- if block.settings.link != blank -%}
+                    <a class="atlas-link-card__link" href="{{ block.settings.link | escape }}">
+                      <span data-setting-id="title" data-setting-type="text">{{ block.settings.title | escape }}</span>
+                      {%- render 'icon', icon: 'arrow-right', class: 'atlas-link-card__arrow' -%}
+                    </a>
+                  {%- else -%}
+                    <span data-setting-id="title" data-setting-type="text">{{ block.settings.title | escape }}</span>
+                  {%- endif -%}
+                </{{ card_heading }}>
+                {%- if block.settings.text != blank -%}
+                  <p class="atlas-link-card__text" data-setting-id="text" data-setting-type="textarea">{{ block.settings.text | escape }}</p>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- elsif is_editing -%}
+        <p class="atlas-editor-note">{{ 'sections.card-grid.empty' | t }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.card-grid.name",
+  "tag": "div",
+  "class": "atlas-section-wrap",
+  "max_blocks": 12,
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.all.heading.label",
+      "info": "t:sections.all.optional.info"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:sections.all.text.label",
+      "info": "t:sections.all.optional.info"
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "default": "3",
+      "label": "t:sections.card-grid.settings.columns.label",
+      "info": "t:sections.card-grid.settings.columns.info",
+      "options": [
+        {
+          "value": "2",
+          "label": "t:sections.card-grid.settings.columns.options__1.label"
+        },
+        {
+          "value": "3",
+          "label": "t:sections.card-grid.settings.columns.options__2.label"
+        },
+        {
+          "value": "4",
+          "label": "t:sections.card-grid.settings.columns.options__3.label"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.layout.content"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "default": "wide",
+      "label": "t:sections.all.width.label",
+      "info": "t:sections.all.width.info",
+      "options": [
+        {
+          "value": "content",
+          "label": "t:sections.all.width.options__1.label"
+        },
+        {
+          "value": "wide",
+          "label": "t:sections.all.width.options__2.label"
+        },
+        {
+          "value": "full",
+          "label": "t:sections.all.width.options__3.label"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "surface",
+      "default": "page",
+      "label": "t:sections.all.surface.label",
+      "info": "t:sections.all.surface.info",
+      "options": [
+        {
+          "value": "page",
+          "label": "t:sections.all.surface.options__1.label"
+        },
+        {
+          "value": "surface",
+          "label": "t:sections.all.surface.options__2.label"
+        },
+        {
+          "value": "accent",
+          "label": "t:sections.all.surface.options__3.label"
+        },
+        {
+          "value": "inverse",
+          "label": "t:sections.all.surface.options__4.label"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "label": "t:sections.all.padding_top.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 24,
+      "label": "t:sections.all.padding_bottom.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "t:sections.card-grid.blocks.card.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "default": "Introduction",
+          "label": "t:sections.card-grid.blocks.card.settings.title.label"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "default": "What the product does, and who these docs are for.",
+          "label": "t:sections.card-grid.blocks.card.settings.text.label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.card-grid.blocks.card.settings.link.label",
+          "info": "t:sections.card-grid.blocks.card.settings.link.info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.card-grid.presets.preset_1",
+      "blocks": [
+        {
+          "type": "card"
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "Quick start",
+            "text": "From nothing to a working setup in a few minutes."
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "Changelog",
+            "text": "What changed in each release."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

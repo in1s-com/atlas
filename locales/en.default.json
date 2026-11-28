@@ -1,0 +1,211 @@
+{
+  "general": {
+    "close": "Close",
+    "documentation": "Documentation",
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "page": "Page",
+      "next": "Next"
+    },
+    "password_page": {
+      "opening_soon": "Opening soon",
+      "opening_soon_subtext": "These docs are not public yet.",
+      "login_form_password_label": "Password",
+      "login_form_password_placeholder": "Your password",
+      "login_form_error": "That password is not right. Try again.",
+      "login_form_submit": "Enter"
+    },
+    "yes": "Yes",
+    "no": "No"
+  },
+  "accessibility": {
+    "language": "Language",
+    "language_change": "Change language",
+    "skip_to_content": "Skip to content",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "site_navigation": "Site",
+    "documentation_navigation": "Documentation",
+    "footer_navigation": "Footer",
+    "social_navigation": "Social",
+    "announcement": "Announcement",
+    "dismiss_announcement": "Dismiss announcement",
+    "mode_to_light": "Switch to light mode",
+    "mode_to_dark": "Switch to dark mode",
+    "social": {
+      "twitter": "X (Twitter)",
+      "github": "GitHub",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "linkedin": "LinkedIn"
+    },
+    "play_video": "Play video"
+  },
+  "forms": {
+    "default_success_message": "Your message has been sent.",
+    "default_submit_label": "Send",
+    "errors_heading": "Check the highlighted fields and try again.",
+    "calculated_pending": "Calculated when you submit",
+    "select_placeholder": "Choose one",
+    "add_row": "Add row",
+    "remove_row": "Remove"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search the docs",
+    "submit": "Search",
+    "no_results": "No results found",
+    "no_results_message": "Try a different word.",
+    "overlay": {
+      "label": "Search the docs",
+      "placeholder": "Search documentation…",
+      "clear": "Clear",
+      "close": "Close search",
+      "empty": "Start typing to search the docs.",
+      "too_short": "Keep typing: use at least two characters.",
+      "loading": "Searching…",
+      "result_one": "[count] result for “[terms]”",
+      "result_many": "[count] results for “[terms]”",
+      "no_results": "No results for “[terms]”. Try a different word.",
+      "error": "Search is not available right now. Try again in a moment, or open the search page.",
+      "offline": "You are offline. Search will work again when you reconnect.",
+      "other_group": "Other pages",
+      "results_label": "Results",
+      "see_all": "See all results",
+      "hint_navigate": "navigate",
+      "hint_open": "open",
+      "hint_close": "close",
+      "key_escape": "esc"
+    }
+  },
+  "sections": {
+    "header": {
+      "search_label": "Search docs"
+    },
+    "markdown-content": {
+      "empty": "Write Markdown in this section's settings to fill it."
+    },
+    "stat-tiles": {
+      "empty": "Add a figure to fill this row."
+    },
+    "feature-showcase": {
+      "empty": "Add a tab to show a feature.",
+      "empty_tab": "Write this tab's Markdown in its settings."
+    },
+    "card-grid": {
+      "empty": "Add a card to link to a page."
+    },
+    "feature-list": {
+      "empty": "Add a feature to fill the list."
+    },
+    "faq": {
+      "empty": "Add a question to fill this section."
+    },
+    "main-changelog": {
+      "empty": "No releases yet.",
+      "kinds": {
+        "added": "Added",
+        "changed": "Changed",
+        "fixed": "Fixed",
+        "removed": "Removed",
+        "breaking": "Breaking"
+      }
+    },
+    "main-data-list": {
+      "empty": "Nothing here yet."
+    },
+    "main-page": {
+      "updated": "Updated"
+    },
+    "main-search": {
+      "no_results_for": "No results for “[terms]”"
+    },
+    "map": {
+      "show_map": "Show map",
+      "privacy": "The map is loaded from OpenStreetMap when you ask for it.",
+      "open_map": "Open in OpenStreetMap",
+      "find_address": "Find this address on OpenStreetMap",
+      "frame_title": "Map"
+    }
+  },
+  "docs": {
+    "alerts": {
+      "note": "Note",
+      "tip": "Tip",
+      "important": "Important",
+      "warning": "Warning",
+      "caution": "Caution",
+      "kind_prefix": "{{ kind }}:"
+    },
+    "footnotes": "Footnotes",
+    "breadcrumbs": {
+      "label": "Breadcrumb",
+      "root": "Docs"
+    },
+    "meta": {
+      "updated": "Updated",
+      "date_format": "%-d %b %Y",
+      "edit": "Edit this page"
+    },
+    "toc": {
+      "title": "On this page",
+      "disclosure": {
+        "one": "On this page · {{ count }} section",
+        "other": "On this page · {{ count }} sections"
+      }
+    },
+    "copy_page": {
+      "label": "Copy page",
+      "copied": "Copied",
+      "failed": "Copy failed",
+      "status_copied": "Copied to the clipboard.",
+      "status_failed": "Copying failed: the browser did not allow access to the clipboard.",
+      "markdown": "Copy as Markdown",
+      "markdown_hint": "The page content as Markdown",
+      "llm": "Copy for LLM prompt",
+      "llm_hint": "Markdown wrapped in context",
+      "llm_intro": "Below is a documentation page in Markdown. Use it as context for my question.",
+      "llm_source": "Source",
+      "link": "Copy link",
+      "link_hint": "This page's URL",
+      "print": "Print page",
+      "print_hint": "Opens the print layout"
+    },
+    "editor": {
+      "body_near_cap": "Only you see this: this page's Markdown is close to the 64 KB a page can hold. Split it into two pages before it grows further.",
+      "body_over_cap": "Only you see this: this page's Markdown is longer than the 64 KB a page can hold, so its end is not shown. Split it into two pages."
+    },
+    "feedback": {
+      "question": "Was this page helpful?",
+      "yes": "Yes",
+      "no": "No",
+      "thanks": "Thanks — that's logged against this page."
+    },
+    "pager": {
+      "label": "Documentation pages"
+    },
+    "code": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "copy_code": "Copy code",
+      "code_copied": "Code copied to the clipboard.",
+      "tabs": "Code language",
+      "files": "Files",
+      "terminal": "Terminal",
+      "added": "Added:",
+      "removed": "Removed:"
+    },
+    "anchor": {
+      "label": "Link to this section",
+      "copied": "Link to this section copied"
+    },
+    "figure": {
+      "zoom": "Zoom image",
+      "zoom_hint": "Click to zoom"
+    },
+    "diagram": {
+      "label": "Diagram"
+    }
+  }
+}

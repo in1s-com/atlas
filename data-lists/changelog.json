@@ -1,0 +1,179 @@
+{
+  "handle": "changelog",
+  "name": "Changelog",
+  "description": "Releases, newest first: the version, the date, a summary and the changes by kind.",
+  "route_prefix": "changelog",
+  "page_config": "listing_only",
+  "default_sort_field": "released",
+  "default_sort_direction": "desc",
+  "entries_per_page": 20,
+  "fields": [
+    {
+      "id": "version",
+      "type": "text",
+      "label": "Version",
+      "required": true,
+      "translatable": false,
+      "filterable": false
+    },
+    {
+      "id": "released",
+      "type": "date",
+      "label": "Released",
+      "required": true,
+      "translatable": false,
+      "filterable": false
+    },
+    {
+      "id": "summary",
+      "type": "textarea",
+      "label": "Summary",
+      "required": false,
+      "translatable": true,
+      "filterable": false
+    },
+    {
+      "id": "changes",
+      "type": "structure",
+      "label": "Changes",
+      "required": false,
+      "translatable": false,
+      "filterable": false,
+      "fields": [
+        {
+          "id": "kind",
+          "type": "select",
+          "label": "Kind",
+          "required": true,
+          "options": [
+            {
+              "value": "added",
+              "label": {
+                "l10n": true,
+                "en": "Added"
+              }
+            },
+            {
+              "value": "changed",
+              "label": {
+                "l10n": true,
+                "en": "Changed"
+              }
+            },
+            {
+              "value": "fixed",
+              "label": {
+                "l10n": true,
+                "en": "Fixed"
+              }
+            },
+            {
+              "value": "removed",
+              "label": {
+                "l10n": true,
+                "en": "Removed"
+              }
+            },
+            {
+              "value": "breaking",
+              "label": {
+                "l10n": true,
+                "en": "Breaking"
+              }
+            }
+          ]
+        },
+        {
+          "id": "text",
+          "type": "text",
+          "label": "Change",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "seed_entries": [
+    {
+      "title": "1.0.0",
+      "is_published": true,
+      "data": {
+        "version": "1.0.0",
+        "released": "2026-11-14",
+        "summary": "The first public release of the documentation.",
+        "changes": [
+          {
+            "kind": "added",
+            "text": "Introduction and quick start guides."
+          },
+          {
+            "kind": "added",
+            "text": "Search on every page, with a keyboard shortcut."
+          },
+          {
+            "kind": "changed",
+            "text": "Sidebar groups follow the order readers asked for."
+          },
+          {
+            "kind": "fixed",
+            "text": "Code samples now copy without their line numbers."
+          },
+          {
+            "kind": "removed",
+            "text": "The old single-page reference, replaced by one page per topic."
+          },
+          {
+            "kind": "breaking",
+            "text": "Links to the old reference anchors no longer resolve."
+          }
+        ]
+      }
+    },
+    {
+      "title": "0.9.0",
+      "is_published": true,
+      "data": {
+        "version": "0.9.0",
+        "released": "2026-10-20",
+        "summary": "Every page drafted and ready for review.",
+        "changes": [
+          {
+            "kind": "added",
+            "text": "Reference pages for every option, with types and defaults."
+          },
+          {
+            "kind": "changed",
+            "text": "Code samples show cURL first, then Node and Python."
+          },
+          {
+            "kind": "fixed",
+            "text": "Long headings no longer overlap the contents on small screens."
+          }
+        ]
+      }
+    },
+    {
+      "title": "0.5.0",
+      "is_published": true,
+      "data": {
+        "version": "0.5.0",
+        "released": "2026-09-15",
+        "summary": "The first draft, shared with early readers.",
+        "changes": [
+          {
+            "kind": "added",
+            "text": "The overview, the sidebar and the first guides."
+          },
+          {
+            "kind": "removed",
+            "text": "Placeholder pages from the starting template."
+          }
+        ]
+      }
+    }
+  ],
+  "feed": {
+    "enabled": true,
+    "summary_field": "version",
+    "content_field": "summary"
+  }
+}

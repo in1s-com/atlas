@@ -1,0 +1,37 @@
+{
+  "handle": "pages",
+  "name": "Pages",
+  "description": "Pages outside the documentation: about, contact, legal.",
+  "route_prefix": "pages",
+  "page_config": "entry_only",
+  "default_sort_field": null,
+  "default_sort_direction": "asc",
+  "entries_per_page": 12,
+  "fields": [
+    {
+      "id": "content",
+      "type": "richtext",
+      "label": "Content",
+      "required": false,
+      "translatable": true,
+      "filterable": false
+    }
+  ],
+  "seed_entries": [
+    {
+      "title": "About",
+      "is_published": true,
+      "data": {
+        "content": "<p>Say who makes the product these docs describe, and why. Readers trust documentation more when they know who stands behind it.</p><h2>What these docs cover</h2><p>Name the product, the versions the pages describe and where to find older ones.</p><h2>How to help</h2><p>Tell readers how to report a mistake or suggest a page: the feedback at the foot of every page, or the contact form.</p>"
+      }
+    },
+    {
+      "title": "Contact",
+      "is_published": true,
+      "template_suffix": "contact",
+      "data": {
+        "content": "<p>Ask a question the docs did not answer, or tell us about a page that could be clearer. Include the page's address when you write about a page.</p>"
+      }
+    }
+  ]
+}

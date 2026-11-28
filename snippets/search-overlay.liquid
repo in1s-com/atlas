@@ -1,0 +1,79 @@
+{%- comment -%}
+  search-overlay.liquid
+  The ⌘K search dialog, rendered ONCE by layout/theme.liquid just before the scripts. assets/atlas-site.js drives it:
+  it answers the `atlas:searchopen` event every search trigger and Cmd/Ctrl+K fire (assets/atlas.js), so with scripts
+  off nothing opens it and the triggers fall back to the search page.
+
+  It fetches the search page's results section: `<search url>?q=…&data_list=…&section_id=<section id>`, the platform's
+  section rendering (the platform renders one section of the search template, with the
+  page's `search` object), then reads the marked results (sections/main-search). If that answer holds no results root
+  (an older template without the section), it falls back once to the whole search page and reads the same markers.
+  Results are grouped by sidebar group using the URL→group map the sidebar prints (`#atlas-nav-map`).
+
+  Params (all optional):
+  - search_list: the handle of the list to search; blank searches every published list. The layout passes the theme
+    setting `settings.search_list`, which sections/main-search reads too, so the overlay and the results page always
+    search the same list. NOT named `data_list`: on a list or entry page that name is the page's own list object,
+    which a render sees as well.
+  - section_id: the search template's results section; default "main-search__S__main" (templates/search.json's `main`,
+                which is fixed, of type main-search).
+
+  Every string is a locale key; `[count]` and `[terms]` in the summary strings are filled in by the script as text.
+  SCOPE NOTE: render shares variables with its caller both ways, so every name here is prefixed.
+{%- endcomment -%}
+{%- liquid
+  assign atlas_search_list = search_list
+  assign atlas_search_section = section_id | default: 'main-search__S__main'
+-%}
+<dialog class="atlas-search" id="atlas-search" aria-label="{{ 'search.overlay.label' | t }}" data-atlas-search
+  data-section-id="{{ atlas_search_section | escape }}"
+  data-data-list="{{ atlas_search_list | escape }}"
+  data-text-empty="{{ 'search.overlay.empty' | t }}"
+  data-text-short="{{ 'search.overlay.too_short' | t }}"
+  data-text-loading="{{ 'search.overlay.loading' | t }}"
+  data-text-one="{{ 'search.overlay.result_one' | t }}"
+  data-text-many="{{ 'search.overlay.result_many' | t }}"
+  data-text-none="{{ 'search.overlay.no_results' | t }}"
+  data-text-error="{{ 'search.overlay.error' | t }}"
+  data-text-offline="{{ 'search.overlay.offline' | t }}"
+  data-text-other="{{ 'search.overlay.other_group' | t }}">
+  <div class="atlas-search__panel">
+    <form class="atlas-search__head" method="get" action="{{ routes.search_url | escape }}" role="search" data-atlas-search-form>
+      {%- render 'icon', icon: 'search', class: 'atlas-search__icon' -%}
+      <label class="atlas-visually-hidden" for="atlas-search-input">{{ 'search.overlay.label' | t }}</label>
+      <input class="atlas-search__input" id="atlas-search-input" type="search" name="q" placeholder="{{ 'search.overlay.placeholder' | t }}"
+        autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="atlas-search-results" data-atlas-search-input>
+      {%- if atlas_search_list != blank -%}
+        <input type="hidden" name="data_list" value="{{ atlas_search_list | escape }}">
+      {%- endif -%}
+      <button class="atlas-search__clear" type="button" hidden data-atlas-search-clear>{{ 'search.overlay.clear' | t }}</button>
+      <button class="atlas-icon-button atlas-search__close" type="button" aria-label="{{ 'search.overlay.close' | t }}" data-atlas-search-close>
+        {%- render 'icon', icon: 'close' -%}
+      </button>
+    </form>
+    <div class="atlas-search__body">
+      <p class="atlas-search__summary" role="status" aria-live="polite" data-atlas-search-summary>{{ 'search.overlay.empty' | t }}</p>
+      <div class="atlas-search__skeleton" hidden aria-hidden="true" data-atlas-search-skeleton>
+        <span class="atlas-search__bone atlas-search__bone--title"></span>
+        <span class="atlas-search__bone"></span>
+        <span class="atlas-search__bone atlas-search__bone--short"></span>
+        <span class="atlas-search__bone atlas-search__bone--title"></span>
+        <span class="atlas-search__bone"></span>
+        <span class="atlas-search__bone atlas-search__bone--short"></span>
+      </div>
+      <div class="atlas-search__results" id="atlas-search-results" role="listbox" aria-label="{{ 'search.overlay.results_label' | t }}" hidden data-atlas-search-results></div>
+      <p class="atlas-search__more" hidden data-atlas-search-more>
+        <a class="atlas-search__more-link" href="{{ routes.search_url | escape }}" data-atlas-search-all>
+          <span>{{ 'search.overlay.see_all' | t }}</span>
+          {%- render 'icon', icon: 'arrow-right' -%}
+        </a>
+      </p>
+    </div>
+    <div class="atlas-search__foot" aria-hidden="true">
+      <span class="atlas-search__hint"><kbd>↑</kbd><kbd>↓</kbd> {{ 'search.overlay.hint_navigate' | t }}</span>
+      <span class="atlas-search__hint"><kbd>↵</kbd> {{ 'search.overlay.hint_open' | t }}</span>
+      <span class="atlas-search__hint"><kbd>{{ 'search.overlay.key_escape' | t }}</kbd> {{ 'search.overlay.hint_close' | t }}</span>
+    </div>
+  </div>
+</dialog>

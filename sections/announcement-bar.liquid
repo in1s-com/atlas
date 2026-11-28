@@ -1,0 +1,108 @@
+{%- comment -%}
+  announcement-bar.liquid
+  One line above the header that scrolls away with the page, with an optional link and a dismiss button. The message
+  (text and link text) is printed in `data-atlas-announcement`: dismissing stores it (assets/atlas.js), and the head
+  script hides a bar whose message equals the stored one before the first paint. A changed message shows again.
+{%- endcomment -%}
+{%- liquid
+  assign announcement_text = section.settings.text | strip
+  assign link_text = section.settings.link_text | strip
+  assign has_link = false
+  if section.settings.link != blank and link_text != blank
+    assign has_link = true
+  endif
+  assign message = announcement_text
+  if has_link
+    assign message = message | append: ' ' | append: link_text
+  endif
+-%}
+{%- if section.settings.show_announcement and announcement_text != blank -%}
+  <aside class="atlas-announcement atlas-surface--{{ section.settings.surface | default: 'accent' }}" aria-label="{{ 'accessibility.announcement' | t }}" data-atlas-announcement="{{ message | escape }}" {{ section.in1s_attributes }}>
+    <p class="atlas-announcement__text">
+      <span data-setting-id="text" data-setting-type="text">{{ announcement_text | escape }}</span>
+      {%- if has_link %} <a class="atlas-announcement__link" href="{{ section.settings.link | escape }}" data-setting-id="link_text" data-setting-type="text">{{ link_text | escape }}</a>
+      {%- endif -%}
+    </p>
+    {%- if section.settings.dismissible -%}
+      <button type="button" class="atlas-icon-button atlas-announcement__dismiss" data-atlas-js data-atlas-announcement-dismiss aria-label="{{ 'accessibility.dismiss_announcement' | t }}">
+        {%- render 'icon', icon: 'close' -%}
+      </button>
+    {%- endif -%}
+  </aside>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.announcement-bar.name",
+  "tag": "div",
+  "class": "atlas-announcement-section",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_announcement",
+      "default": true,
+      "label": "t:sections.announcement-bar.settings.show_announcement.label"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "default": "Version 1.0 is out.",
+      "label": "t:sections.announcement-bar.settings.text.label"
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "default": "See what changed",
+      "label": "t:sections.announcement-bar.settings.link_text.label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:sections.announcement-bar.settings.link.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "dismissible",
+      "default": true,
+      "label": "t:sections.announcement-bar.settings.dismissible.label",
+      "info": "t:sections.announcement-bar.settings.dismissible.info"
+    },
+    {
+      "type": "select",
+      "id": "surface",
+      "default": "accent",
+      "label": "t:sections.all.surface.label",
+      "info": "t:sections.all.surface.info",
+      "options": [
+        {
+          "value": "page",
+          "label": "t:sections.all.surface.options__1.label"
+        },
+        {
+          "value": "surface",
+          "label": "t:sections.all.surface.options__2.label"
+        },
+        {
+          "value": "accent",
+          "label": "t:sections.all.surface.options__3.label"
+        },
+        {
+          "value": "inverse",
+          "label": "t:sections.all.surface.options__4.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.announcement-bar.presets.preset_1"
+    }
+  ]
+}
+{% endschema %}

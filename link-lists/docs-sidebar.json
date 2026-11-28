@@ -1,0 +1,54 @@
+{
+  "handle": "docs-sidebar",
+  "title": {
+    "en": "Docs sidebar"
+  },
+  "links": [
+    {
+      "title": {
+        "en": "Overview"
+      },
+      "type": "frontpage_link",
+      "value": "/"
+    },
+    {
+      "title": {
+        "en": "Getting started"
+      },
+      "type": "http_link",
+      "value": "/docs/introduction",
+      "links": [
+        {
+          "title": {
+            "en": "Introduction"
+          },
+          "type": "http_link",
+          "value": "/docs/introduction"
+        },
+        {
+          "title": {
+            "en": "Quick start"
+          },
+          "type": "http_link",
+          "value": "/docs/quick-start"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Reference"
+      },
+      "type": "http_link",
+      "value": "/changelog",
+      "links": [
+        {
+          "title": {
+            "en": "Changelog"
+          },
+          "type": "http_link",
+          "value": "/changelog"
+        }
+      ]
+    }
+  ]
+}

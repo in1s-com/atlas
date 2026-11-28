@@ -1,0 +1,120 @@
+{%- comment -%}
+  main-404.liquid
+  The not-found page in the layout's documentation shell, wide (no contents column): an eyebrow, a large headline, a lede,
+  "Search the docs" (opens the search overlay; without scripts, a link to the search page) and "Back to overview",
+  then a row of the most-read pages from a menu.
+{%- endcomment -%}
+{%- liquid
+  assign popular_links = section.settings.popular_menu.links
+  assign back_href = section.settings.back_link | default: routes.root_url
+-%}
+<div class="atlas-article atlas-notfound" {{ section.in1s_attributes }}>
+  {%- if section.settings.eyebrow != blank -%}
+    <p class="atlas-eyebrow" data-setting-id="eyebrow" data-setting-type="text">{{ section.settings.eyebrow | escape }}</p>
+  {%- endif -%}
+  <h1 class="atlas-display" data-setting-id="heading" data-setting-type="text">{{ section.settings.heading | escape }}</h1>
+  {%- if section.settings.text != blank -%}
+    <p class="atlas-lede" data-setting-id="text" data-setting-type="textarea">{{ section.settings.text | escape }}</p>
+  {%- endif -%}
+  <div class="atlas-actions">
+    {%- if section.settings.show_search -%}
+      <button type="button" class="atlas-button atlas-button--primary" data-atlas-js data-atlas-search-open>
+        {%- render 'icon', icon: 'search' -%}
+        <span data-setting-id="search_label" data-setting-type="text">{{ section.settings.search_label | escape }}</span>
+      </button>
+      <noscript>
+        <a class="atlas-button atlas-button--primary" href="{{ routes.search_url | escape }}">
+          {%- render 'icon', icon: 'search' -%}
+          <span data-setting-id="search_label" data-setting-type="text">{{ section.settings.search_label | escape }}</span>
+        </a>
+      </noscript>
+    {%- endif -%}
+    {%- if section.settings.back_label != blank -%}
+      <a class="atlas-button atlas-button--secondary" href="{{ back_href | escape }}">
+        <span data-setting-id="back_label" data-setting-type="text">{{ section.settings.back_label | escape }}</span>
+      </a>
+    {%- endif -%}
+  </div>
+  {%- if popular_links != blank -%}
+    <div class="atlas-notfound__popular">
+      <p class="atlas-notfound__popular-label" id="atlas-notfound-popular" data-setting-id="popular_label" data-setting-type="text">{{ section.settings.popular_label | escape }}</p>
+      <ul class="atlas-inline-links" role="list" aria-labelledby="atlas-notfound-popular">
+        {%- for link in popular_links -%}
+          <li><a href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main-404.name",
+  "tag": "div",
+  "class": "atlas-section-wrap",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "default": "404",
+      "label": "t:sections.main-404.settings.eyebrow.label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "That page moved, or never existed.",
+      "label": "t:sections.main-404.settings.heading.label"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "default": "The address may be mistyped, or the page may have a new home. Search the docs, or start again from the overview.",
+      "label": "t:sections.main-404.settings.text.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "default": true,
+      "label": "t:sections.main-404.settings.show_search.label"
+    },
+    {
+      "type": "text",
+      "id": "search_label",
+      "default": "Search the docs",
+      "label": "t:sections.main-404.settings.search_label.label"
+    },
+    {
+      "type": "text",
+      "id": "back_label",
+      "default": "Back to overview",
+      "label": "t:sections.main-404.settings.back_label.label",
+      "info": "t:sections.main-404.settings.back_label.info"
+    },
+    {
+      "type": "url",
+      "id": "back_link",
+      "label": "t:sections.main-404.settings.back_link.label",
+      "info": "t:sections.main-404.settings.back_link.info"
+    },
+    {
+      "type": "text",
+      "id": "popular_label",
+      "default": "Most-read pages",
+      "label": "t:sections.main-404.settings.popular_label.label"
+    },
+    {
+      "type": "link_list",
+      "id": "popular_menu",
+      "default": "docs-popular",
+      "label": "t:sections.main-404.settings.popular_menu.label",
+      "info": "t:sections.main-404.settings.popular_menu.info"
+    }
+  ]
+}
+{% endschema %}

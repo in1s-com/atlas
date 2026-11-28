@@ -1,0 +1,87 @@
+{%- comment -%}
+  entry-field.liquid
+  One field of an entry, drawn as its type allows, for an entry page that does not know its list. Prints nothing when the
+  entry holds no value for the field, so an empty field leaves no gap.
+  Usage: {%- render 'entry-field', entry: entry, field: field, show_label: false, attributes: block.in1s_attributes -%}
+  `field` is one of `entry.data_list.fields` ({id, label, type}). `attributes` is a `field` block's editor attributes,
+  put on the field's own element. Rich text is printed through `field_html`, everything else escaped. A structure's row
+  is read by its sub-fields (`field.fields`), each drawn by its own type: a checked checkbox prints its label, a video is a player.
+  An unchecked checkbox is `false`, which counts as empty, so it prints nothing (empty fields are skipped).
+{%- endcomment -%}
+{%- assign field_id = field.id -%}
+{%- assign value = nil -%}
+{%- if field_id != blank -%}{%- assign value = entry[field_id] -%}{%- endif -%}
+{%- if value != blank -%}
+  <div class="atlas-entry-field atlas-entry-field--{{ field.type | escape }} atlas-prose" data-field="{{ field_id | escape }}" {{ attributes }}>
+    {%- if show_label -%}<p class="atlas-entry-field__label">{{ field.label | escape }}</p>{%- endif -%}
+    {%- case field.type -%}
+      {%- when 'richtext', 'html', 'textarea' -%}
+        {{ value | field_html: entry, field_id }}
+      {%- when 'number', 'range' -%}
+        <p class="atlas-entry-field__value">{{ value | times: 1 }}</p>
+      {%- when 'checkbox' -%}
+        <p class="atlas-entry-field__value">{%- if value -%}{{ 'general.yes' | t }}{%- else -%}{{ 'general.no' | t }}{%- endif -%}</p>
+      {%- when 'checkbox_group' -%}
+        <p class="atlas-entry-field__value">{{ value | join: ', ' | escape }}</p>
+      {%- when 'date' -%}
+        <p class="atlas-entry-field__value"><time datetime="{{ value | date: '%Y-%m-%d' | escape }}">{{ value | date: '%d %b %Y' | escape }}</time></p>
+      {%- when 'url' -%}
+        <p class="atlas-entry-field__value"><a href="{{ value | escape }}">{{ value | escape }}</a></p>
+      {%- when 'image_picker' -%}
+        {%- comment -%} The entry's lead picture, its list's first image field that holds one, loads first: it is the page's likely largest paint. {%- endcomment -%}
+        {%- assign image_loading = nil -%}{%- assign image_priority = nil -%}
+        {%- for f in entry.data_list.fields -%}{%- if f.type == 'image_picker' and entry[f.id] != blank -%}{%- if f.id == field_id -%}{%- assign image_loading = 'eager' -%}{%- assign image_priority = 'high' -%}{%- endif -%}{%- break -%}{%- endif -%}{%- endfor -%}
+        <div class="atlas-entry-field__media">{{ value | image_url: width: 1400 | image_tag: width: value.width, height: value.height, widths: '500,800,1200,1400', sizes: '(min-width: 900px) 760px, 100vw', loading: image_loading, fetchpriority: image_priority, alt: entry.title }}</div>
+      {%- when 'video' -%}
+        <div class="atlas-entry-field__media">{{ value | media_tag }}</div>
+      {%- when 'video_url' -%}
+        {%- capture video_player -%}{{ value | external_video_tag }}{%- endcapture -%}
+        <div class="atlas-entry-field__media">{%- render 'video-facade', player: video_player -%}</div>
+      {%- when 'font_picker' -%}
+        <p class="atlas-entry-field__value">{{ value.family | escape }}</p>
+      {%- when 'reference' -%}
+        <p class="atlas-entry-field__value">
+          {%- if value.url != blank -%}
+            <a href="{{ value.url | escape }}">{{ value.title | escape }}</a>
+          {%- else -%}
+            {%- for item in value -%}{%- unless forloop.first -%}, {% endunless -%}<a href="{{ item.url | escape }}">{{ item.title | escape }}</a>{%- endfor -%}
+          {%- endif -%}
+        </p>
+      {%- when 'structure' -%}
+        <ul class="atlas-entry-field__rows">
+          {%- for row in value -%}
+            <li class="atlas-entry-field__row">
+              {%- for sub in field.fields -%}
+                {%- assign cell_value = row[sub.id] -%}
+                {%- if cell_value != blank -%}
+                  {%- case sub.type -%}
+                    {%- when 'image_picker' -%}
+                      <span class="atlas-entry-field__cell atlas-entry-field__cell--media">{{ cell_value | image_url: width: 800 | image_tag: width: cell_value.width, height: cell_value.height, widths: '300,500,800', sizes: '(min-width: 750px) 340px, 100vw', alt: entry.title }}</span>
+                    {%- when 'checkbox' -%}
+                      <span class="atlas-entry-field__cell">{{ sub.label | escape }}</span>
+                    {%- when 'url' -%}
+                      <span class="atlas-entry-field__cell"><a href="{{ cell_value | escape }}">{{ cell_value | escape }}</a></span>
+                    {%- when 'video' -%}
+                      <span class="atlas-entry-field__cell atlas-entry-field__cell--media">{{ cell_value | media_tag }}</span>
+                    {%- when 'video_url' -%}
+                      {%- capture video_player -%}{{ cell_value | external_video_tag }}{%- endcapture -%}
+                      <span class="atlas-entry-field__cell atlas-entry-field__cell--media">{%- render 'video-facade', player: video_player -%}</span>
+                    {%- when 'date' -%}
+                      <span class="atlas-entry-field__cell"><time datetime="{{ cell_value | date: '%Y-%m-%d' | escape }}">{{ cell_value | date: '%d %b %Y' | escape }}</time></span>
+                    {%- when 'textarea' -%}
+                      <span class="atlas-entry-field__cell">{{ cell_value | escape | newline_to_br }}</span>
+                    {%- when 'number', 'range' -%}
+                      <span class="atlas-entry-field__cell">{{ cell_value | times: 1 }}</span>
+                    {%- else -%}
+                      <span class="atlas-entry-field__cell">{{ cell_value | escape }}</span>
+                  {%- endcase -%}
+                {%- endif -%}
+              {%- endfor -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <p class="atlas-entry-field__value">{{ value | escape }}</p>
+    {%- endcase -%}
+  </div>
+{%- endif -%}

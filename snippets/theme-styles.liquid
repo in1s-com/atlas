@@ -1,0 +1,116 @@
+{%- comment -%}
+  theme-styles.liquid
+  The design tokens of every page, shared by both layouts.
+
+  Colour: the scheme `settings.light_scheme` names serves light mode and the one `settings.dark_scheme` names serves dark
+  mode (a style may map either way: Midnight's first scheme is its dark one). Each scheme prints every token as
+  `--atlas-<token id with hyphens>` on:
+  - light: `:root`, `[data-mode="light"]` and an inverse surface inside dark mode;
+  - dark: `[data-mode="dark"]` and an inverse surface inside light mode.
+  `:root` and `[data-mode="dark"]` weigh the same, and dark comes second, so `<html data-mode="dark">` reads dark.
+  Derived tokens (hover, tints, focus, selection) are `color-mix()` over these, in assets/atlas.css, layer `tokens`.
+
+  A scheme is picked by comparing ids in a loop rather than by `color_schemes[id]`, so a missing or stale id falls back
+  to the first scheme (light) and the last scheme (dark) instead of printing empty values.
+
+  Type, radius and widths: fonts by `font_face` + `.family`; one radius base (the scale is derived in atlas.css); the
+  reading and sidebar widths in px.
+{%- endcomment -%}
+{%- liquid
+  assign light_id = settings.light_scheme | default: 'scheme-1'
+  assign dark_id = settings.dark_scheme | default: 'scheme-2'
+  assign light = settings.color_schemes.first
+  assign dark = settings.color_schemes.last
+  for scheme in settings.color_schemes
+    if scheme.id == light_id
+      assign light = scheme
+    endif
+    if scheme.id == dark_id
+      assign dark = scheme
+    endif
+  endfor
+
+  assign radius_base = settings.radius_base | default: 10 | times: 1
+  assign content_width = settings.content_width | default: 768 | times: 1
+  assign sidebar_width = settings.sidebar_width | default: 256 | times: 1
+-%}
+{%- capture light_tokens -%}
+  color-scheme: light;
+  --atlas-background: {{ light.settings.background }};
+  --atlas-surface: {{ light.settings.surface }};
+  --atlas-muted: {{ light.settings.muted }};
+  --atlas-border: {{ light.settings.border }};
+  --atlas-border-strong: {{ light.settings.border_strong }};
+  --atlas-text: {{ light.settings.text }};
+  --atlas-text-secondary: {{ light.settings.text_secondary }};
+  --atlas-text-faint: {{ light.settings.text_faint }};
+  --atlas-accent: {{ light.settings.accent }};
+  --atlas-accent-surface: {{ light.settings.accent_surface }};
+  --atlas-accent-border: {{ light.settings.accent_border }};
+  --atlas-highlight: {{ light.settings.highlight }};
+  --atlas-highlight-label: {{ light.settings.highlight_label }};
+  --atlas-primary-button: {{ light.settings.primary_button }};
+  --atlas-primary-button-label: {{ light.settings.primary_button_label }};
+  --atlas-secondary-button: {{ light.settings.secondary_button }};
+  --atlas-secondary-button-label: {{ light.settings.secondary_button_label }};
+  --atlas-success: {{ light.settings.success }};
+  --atlas-warning: {{ light.settings.warning }};
+  --atlas-danger: {{ light.settings.danger }};
+  --atlas-code-background: {{ light.settings.code_background }};
+  --atlas-code-text: {{ light.settings.code_text }};
+  --atlas-code-border: {{ light.settings.code_border }};
+  --atlas-overlay-strength: 42%;
+{%- endcapture -%}
+{%- capture dark_tokens -%}
+  color-scheme: dark;
+  --atlas-background: {{ dark.settings.background }};
+  --atlas-surface: {{ dark.settings.surface }};
+  --atlas-muted: {{ dark.settings.muted }};
+  --atlas-border: {{ dark.settings.border }};
+  --atlas-border-strong: {{ dark.settings.border_strong }};
+  --atlas-text: {{ dark.settings.text }};
+  --atlas-text-secondary: {{ dark.settings.text_secondary }};
+  --atlas-text-faint: {{ dark.settings.text_faint }};
+  --atlas-accent: {{ dark.settings.accent }};
+  --atlas-accent-surface: {{ dark.settings.accent_surface }};
+  --atlas-accent-border: {{ dark.settings.accent_border }};
+  --atlas-highlight: {{ dark.settings.highlight }};
+  --atlas-highlight-label: {{ dark.settings.highlight_label }};
+  --atlas-primary-button: {{ dark.settings.primary_button }};
+  --atlas-primary-button-label: {{ dark.settings.primary_button_label }};
+  --atlas-secondary-button: {{ dark.settings.secondary_button }};
+  --atlas-secondary-button-label: {{ dark.settings.secondary_button_label }};
+  --atlas-success: {{ dark.settings.success }};
+  --atlas-warning: {{ dark.settings.warning }};
+  --atlas-danger: {{ dark.settings.danger }};
+  --atlas-code-background: {{ dark.settings.code_background }};
+  --atlas-code-text: {{ dark.settings.code_text }};
+  --atlas-code-border: {{ dark.settings.code_border }};
+  --atlas-overlay-strength: 72%;
+{%- endcapture -%}
+{%- style -%}
+  :root,
+  [data-mode="light"],
+  [data-mode="dark"] .atlas-surface--inverse {
+    {{ light_tokens }}
+  }
+
+  [data-mode="dark"],
+  [data-mode="light"] .atlas-surface--inverse {
+    {{ dark_tokens }}
+  }
+
+  :root {
+    --atlas-font-heading: {{ settings.font_heading.family }}, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --atlas-font-body: {{ settings.font_body.family }}, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --atlas-font-mono: {{ settings.font_mono.family }}, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --atlas-radius-base: {{ radius_base }}px;
+    --atlas-radius-button: {% if settings.button_shape == 'pill' %}9999px{% else %}var(--atlas-radius-xs){% endif %};
+    --atlas-content-width: {{ content_width }}px;
+    --atlas-sidebar-width: {{ sidebar_width }}px;
+  }
+
+  {{ settings.font_heading | font_face }}
+  {{ settings.font_body | font_face }}
+  {{ settings.font_mono | font_face }}
+{%- endstyle -%}

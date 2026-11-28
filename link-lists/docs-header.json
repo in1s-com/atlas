@@ -1,0 +1,15 @@
+{
+  "handle": "docs-header",
+  "title": {
+    "en": "Docs header"
+  },
+  "links": [
+    {
+      "title": {
+        "en": "Changelog"
+      },
+      "type": "http_link",
+      "value": "/changelog"
+    }
+  ]
+}

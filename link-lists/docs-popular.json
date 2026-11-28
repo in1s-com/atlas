@@ -1,0 +1,29 @@
+{
+  "handle": "docs-popular",
+  "title": {
+    "en": "Most-read pages"
+  },
+  "links": [
+    {
+      "title": {
+        "en": "Introduction"
+      },
+      "type": "http_link",
+      "value": "/docs/introduction"
+    },
+    {
+      "title": {
+        "en": "Quick start"
+      },
+      "type": "http_link",
+      "value": "/docs/quick-start"
+    },
+    {
+      "title": {
+        "en": "Changelog"
+      },
+      "type": "http_link",
+      "value": "/changelog"
+    }
+  ]
+}
