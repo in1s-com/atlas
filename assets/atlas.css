@@ -763,9 +763,10 @@
      Paragraphs and lists are the muted body colour; headings and bold are bright. Block rhythm: 0.875rem
      after a paragraph, list or quote, 1.5rem after any other block, 2.75rem above an h2 and around a rule.
      Components drawn over the filter's markup (callouts, code, tabs, steps, …) extend this block. */
+  /* Running text reads in near-ink, not the secondary grey: a long page in grey with black bold reads as spots. */
   .atlas-prose {
     min-width: 0;
-    color: var(--atlas-text-secondary);
+    color: color-mix(in srgb, var(--atlas-text) 80%, var(--atlas-text-secondary));
     font-size: var(--atlas-text-md);
     line-height: var(--atlas-leading-relaxed);
     overflow-wrap: break-word;
@@ -1351,6 +1352,10 @@
   .atlas-footer__built-link {
     gap: var(--atlas-space-xs);
     --atlas-icon-size: 1em;
+  }
+
+  .atlas-footer__dot {
+    margin-inline: var(--atlas-space-sm);
   }
 
   /* Text links a finger reaches: at least the 24px target of WCAG 2.5.8, without changing how they look. */

@@ -3,6 +3,13 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.1.0 - 2026-11-28
+
+- Easier reading: running text is near-black instead of grey, callouts use the body size, and a page's summary is
+  closed by a rule instead of a blank band.
+- Tables wrap long descriptions instead of cutting them off; a table scrolls on its own only below 34rem.
+- The footer's "built with" line takes a second link, used here for the theme's source on GitHub.
+
 ## 1.0.0 - 2026-11-28
 
 The first public release, the same theme that runs [docs.in1s.com](https://docs.in1s.com).

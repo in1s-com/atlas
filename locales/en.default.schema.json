@@ -171,6 +171,13 @@
         },
         "built_with_link": {
           "label": "Built with link"
+        },
+        "built_with_theme_label": {
+          "label": "Second link label",
+          "info": "A second link on the same line, for example to the theme's source. Leave empty to hide it."
+        },
+        "built_with_theme_link": {
+          "label": "Second link"
         }
       },
       "presets": {

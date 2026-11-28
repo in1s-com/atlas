@@ -9,9 +9,11 @@
         "menu": "docs-footer",
         "show_social": true,
         "show_built_with": true,
-        "built_with_text": "These docs are built with in1s.",
+        "built_with_text": "These docs are built with in1s on the open-source Atlas theme.",
         "built_with_link_label": "Create your own site",
         "built_with_link": "https://in1s.com/",
+        "built_with_theme_label": "Atlas on GitHub",
+        "built_with_theme_link": "https://github.com/in1s-com/atlas",
         "surface": "page"
       }
     }

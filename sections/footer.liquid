@@ -2,7 +2,8 @@
   footer.liquid
   One row under a rule: the small print on the start side; the footer menu and the social profiles (theme settings) on
   the end side. Under 640px the small print takes its own line and the links wrap beneath it. Last, on a line of its
-  own: what the site is built with and a link to the builder (`show_built_with`); text and link each hide when empty.
+  own: what the site is built with, a link to the builder and a second link, for example to the theme's source
+  (`show_built_with`); the text and each link hide when empty.
 {%- endcomment -%}
 {%- liquid
   assign footer_links = section.settings.menu.links
@@ -19,9 +20,14 @@
   if built_with_label != blank and section.settings.built_with_link != blank
     assign built_with_has_link = true
   endif
+  assign theme_label = section.settings.built_with_theme_label | strip
+  assign theme_has_link = false
+  if theme_label != blank and section.settings.built_with_theme_link != blank
+    assign theme_has_link = true
+  endif
   assign show_built_with = false
   if section.settings.show_built_with
-    if built_with_text != blank or built_with_has_link
+    if built_with_text != blank or built_with_has_link or theme_has_link
       assign show_built_with = true
     endif
   endif
@@ -77,6 +83,7 @@
       <p class="atlas-footer__text atlas-footer__built">
         {%- if built_with_text != blank -%}<span data-setting-id="built_with_text" data-setting-type="text">{{ built_with_text | escape }}</span>{%- endif -%}
         {%- if built_with_has_link -%}{% if built_with_text != blank %} {% endif %}<a class="atlas-footer__link atlas-footer__built-link" href="{{ section.settings.built_with_link | escape }}" data-setting-id="built_with_link_label" data-setting-type="text">{{ built_with_label | escape }}{%- render 'icon', icon: 'arrow-right' -%}</a>{%- endif -%}
+        {%- if theme_has_link -%}{% if built_with_text != blank or built_with_has_link %}<span class="atlas-footer__dot" aria-hidden="true">·</span>{% endif %}<a class="atlas-footer__link atlas-footer__built-link" href="{{ section.settings.built_with_theme_link | escape }}" data-setting-id="built_with_theme_label" data-setting-type="text">{{ theme_label | escape }}{%- render 'icon', icon: 'arrow-right' -%}</a>{%- endif -%}
       </p>
     {%- endif -%}
   </div>
@@ -147,6 +154,17 @@
       "id": "built_with_link",
       "default": "https://in1s.com/",
       "label": "t:sections.footer.settings.built_with_link.label"
+    },
+    {
+      "type": "text",
+      "id": "built_with_theme_label",
+      "label": "t:sections.footer.settings.built_with_theme_label.label",
+      "info": "t:sections.footer.settings.built_with_theme_label.info"
+    },
+    {
+      "type": "url",
+      "id": "built_with_theme_link",
+      "label": "t:sections.footer.settings.built_with_theme_link.label"
     },
     {
       "type": "select",
