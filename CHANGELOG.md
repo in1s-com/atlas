@@ -3,6 +3,11 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.2.0 - 2026-11-29
+
+- Each docs page's Markdown copy, at its address plus `.md`, is the page's own Markdown as written: the title, the
+  summary, then the body (`templates/entry.docs.md.liquid`).
+
 ## 1.1.0 - 2026-11-28
 
 - Easier reading: running text is near-black instead of grey, callouts use the body size, and a page's summary is

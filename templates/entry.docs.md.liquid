@@ -1,0 +1,12 @@
+{%- comment -%}
+  The Markdown copy of a docs page, at the page's address plus .md: the page's title, its description and its own
+  Markdown, exactly as written, for AI assistants and tools. No layout and no sections: this file is the whole document.
+{%- endcomment -%}
+# {{ entry.title | strip_newlines | strip }}
+{%- assign summary = entry.description | strip_newlines | strip %}
+{%- if summary != blank %}
+
+> {{ summary }}
+{%- endif %}
+
+{{ entry.body | strip }}
