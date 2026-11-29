@@ -3,6 +3,11 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.2.2 - 2026-11-29
+
+- The page-feedback form does not email the site's team on every answer (`"email_team": false` in
+  `forms/page-feedback.json`); a site can still turn it on.
+
 ## 1.2.1 - 2026-11-29
 
 - The on-page contents no longer stop working when a heading's id is `constructor`, `toString` or another built-in

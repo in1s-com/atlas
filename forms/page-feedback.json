@@ -1,5 +1,6 @@
 {
   "handle": "page-feedback",
+  "email_team": false,
   "name": {
     "en": "Page feedback"
   },
