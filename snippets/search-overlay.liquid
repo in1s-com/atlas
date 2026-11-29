@@ -25,7 +25,7 @@
   assign atlas_search_list = search_list
   assign atlas_search_section = section_id | default: 'main-search__S__main'
 -%}
-<dialog class="atlas-search" id="atlas-search" aria-label="{{ 'search.overlay.label' | t }}" data-atlas-search
+<dialog class="atlas-search" id="atlas-search" closedby="any" aria-label="{{ 'search.overlay.label' | t }}" data-atlas-search
   data-section-id="{{ atlas_search_section | escape }}"
   data-data-list="{{ atlas_search_list | escape }}"
   data-text-empty="{{ 'search.overlay.empty' | t }}"

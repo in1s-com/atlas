@@ -3,6 +3,13 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.2.1 - 2026-11-29
+
+- The on-page contents no longer stop working when a heading's id is `constructor`, `toString` or another built-in
+  object name.
+- The search overlay closes on a click outside it with the native `closedby="any"`; browsers without it keep the
+  script that does the same.
+
 ## 1.2.0 - 2026-11-29
 
 - Each docs page's Markdown copy, at its address plus `.md`, is the page's own Markdown as written: the title, the

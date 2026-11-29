@@ -728,7 +728,11 @@
 
     input.addEventListener('input', schedule);
     results.addEventListener('click', onResultsClick);
-    dialog.addEventListener('click', onDialogClick);
+    // closedby="any" closes the overlay on a click outside it; where a browser does not know the attribute, so does
+    // this listener (the dialog has no padding, so only a click on the backdrop targets the dialog itself).
+    if (!('closedBy' in dialog)) {
+      dialog.addEventListener('click', onDialogClick);
+    }
     dialog.addEventListener('cancel', onCancel);
     dialog.addEventListener('close', onNativeClose);
     if (clearButton) {

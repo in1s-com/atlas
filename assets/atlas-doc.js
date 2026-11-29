@@ -1025,7 +1025,8 @@
     if (!links.length) {
       return null;
     }
-    var byId = {};
+    // A null-prototype object, so a heading whose id is "constructor" or "toString" is a key like any other.
+    var byId = Object.create(null);
     links.forEach(function (link) {
       var id = decodeURIComponent(link.getAttribute('href').slice(1));
       (byId[id] = byId[id] || []).push(link);
