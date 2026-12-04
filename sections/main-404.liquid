@@ -12,7 +12,7 @@
   {%- if section.settings.eyebrow != blank -%}
     <p class="atlas-eyebrow" data-setting-id="eyebrow" data-setting-type="text">{{ section.settings.eyebrow | escape }}</p>
   {%- endif -%}
-  <h1 class="atlas-display" data-setting-id="heading" data-setting-type="text">{{ section.settings.heading | escape }}</h1>
+  {% if section.settings.heading != blank %}<h1 class="atlas-display" data-setting-id="heading" data-setting-type="text">{{ section.settings.heading | escape }}</h1>{% endif %}
   {%- if section.settings.text != blank -%}
     <p class="atlas-lede" data-setting-id="text" data-setting-type="textarea">{{ section.settings.text | escape }}</p>
   {%- endif -%}

@@ -3,6 +3,10 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.3.1 - 2026-12-05
+
+- A heading whose text setting is cleared renders no empty element.
+
 ## 1.3.0 - 2026-12-04
 
 - The theme marks the records it shows, so the in1s theme editor can say where their content is edited: each entry
