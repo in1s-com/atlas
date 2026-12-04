@@ -23,7 +23,7 @@
   <div class="atlas-article">
     {%- if section.settings.show_title and listing -%}
       <header class="atlas-listing__head">
-        <h1 class="atlas-title">
+        <h1 class="atlas-title"{{ listing.in1s_attributes }}>
           {%- if section.settings.heading_override != blank -%}
             <span data-setting-id="heading_override" data-setting-type="text">{{ section.settings.heading_override | escape }}</span>
           {%- else -%}
@@ -40,7 +40,7 @@
         {%- if listing.entries.size > 0 -%}
           <ul class="atlas-listing" role="list">
             {%- for item in listing.entries -%}
-              <li class="atlas-listing__item">
+              <li class="atlas-listing__item"{{ item.in1s_attributes }}>
                 <h2 class="atlas-listing__title">
                   {%- if item.url != blank -%}
                     <a class="atlas-listing__link" href="{{ item.url | escape }}">{{ item.title | escape }}</a>

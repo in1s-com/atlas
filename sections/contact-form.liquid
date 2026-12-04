@@ -15,7 +15,7 @@
 <div class="atlas-section atlas-contact-section" style="--atlas-pt: {{ padding_top }}px; --atlas-pb: {{ padding_bottom }}px;" {{ section.in1s_attributes }}>
   <article class="atlas-article atlas-contact">
     <header class="atlas-contact__head">
-      <h1 class="atlas-title">
+      <h1 class="atlas-title"{{ entry.in1s_attributes }}>
         {%- if section.settings.heading != blank -%}
           <span data-setting-id="heading" data-setting-type="text">{{ section.settings.heading | escape }}</span>
         {%- else -%}
@@ -26,7 +26,7 @@
     {%- if section.settings.text != blank -%}
       <div class="atlas-prose atlas-contact__intro" data-setting-id="text" data-setting-type="richtext">{{ section.settings.text }}</div>
     {%- elsif entry.content != blank -%}
-      <div class="atlas-prose atlas-contact__intro">{{ entry.content | field_html: entry, 'content' }}</div>
+      <div class="atlas-prose atlas-contact__intro"{{ entry.in1s_attributes }}>{{ entry.content | field_html: entry, 'content' }}</div>
     {%- endif -%}
 
     <div class="atlas-contact__panel atlas-form">

@@ -36,7 +36,7 @@
   <div class="atlas-footer__inner">
     <p class="atlas-footer__text">
       {%- if section.settings.show_copyright -%}
-        <span>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</span>
+        <span{{ site.in1s_attributes }}>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</span>
         {%- if small_print != blank %} <span aria-hidden="true">·</span> {% endif -%}
       {%- endif -%}
       {%- if small_print != blank -%}

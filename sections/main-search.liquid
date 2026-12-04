@@ -67,7 +67,7 @@
             {%- for result in search.results -%}
               {%- assign search_url = result.url -%}
               {%- assign search_description = result[search_field] | default: result.seo_description -%}
-              <li class="atlas-search-hit" data-atlas-search-result>
+              <li class="atlas-search-hit" data-atlas-search-result{{ result.in1s_attributes }}>
                 <h2 class="atlas-search-hit__title">
                   {%- if search_url != blank -%}
                     <a class="atlas-search-hit__link" href="{{ search_url | escape }}" data-atlas-search-title>{{ result.title | escape }}</a>

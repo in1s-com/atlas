@@ -45,7 +45,7 @@
     {%- endif -%}
 
     <header class="atlas-changelog__head">
-      <h1 class="atlas-title">{{ changelog_title | escape }}</h1>
+      <h1 class="atlas-title"{% if section.settings.heading == blank %}{{ data_list.in1s_attributes }}{% endif %}>{{ changelog_title | escape }}</h1>
       {%- if section.settings.text != blank -%}
         <p class="atlas-lede" data-setting-id="text" data-setting-type="textarea">{{ section.settings.text | escape }}</p>
       {%- endif -%}
@@ -61,7 +61,7 @@
           <ol class="atlas-releases" role="list">
             {%- for entry in data_list.entries -%}
               {%- assign release_heading_id = 'release-' | append: entry.handle | handleize -%}
-              <li class="atlas-release">
+              <li class="atlas-release"{{ entry.in1s_attributes }}>
                 <section aria-labelledby="{{ release_heading_id }}">
                   <header class="atlas-release__head">
                     <h2 class="atlas-release__version" id="{{ release_heading_id }}">{{ entry.version | default: entry.title | escape }}</h2>

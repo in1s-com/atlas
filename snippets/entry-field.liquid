@@ -42,9 +42,9 @@
       {%- when 'reference' -%}
         <p class="atlas-entry-field__value">
           {%- if value.url != blank -%}
-            <a href="{{ value.url | escape }}">{{ value.title | escape }}</a>
+            <a href="{{ value.url | escape }}"{{ value.in1s_attributes }}>{{ value.title | escape }}</a>
           {%- else -%}
-            {%- for item in value -%}{%- unless forloop.first -%}, {% endunless -%}<a href="{{ item.url | escape }}">{{ item.title | escape }}</a>{%- endfor -%}
+            {%- for item in value -%}{%- unless forloop.first -%}, {% endunless -%}<a href="{{ item.url | escape }}"{{ item.in1s_attributes }}>{{ item.title | escape }}</a>{%- endfor -%}
           {%- endif -%}
         </p>
       {%- when 'structure' -%}

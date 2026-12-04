@@ -32,10 +32,10 @@
   {%- endif -%}
 {%- endcapture -%}
 <div class="atlas-section atlas-page-section" style="--atlas-pt: {{ padding_top }}px; --atlas-pb: {{ padding_bottom }}px;" {{ section.in1s_attributes }}>
-  <article class="atlas-article atlas-page">
+  <article class="atlas-article atlas-page"{{ entry.in1s_attributes }}>
     {%- if section.settings.show_title and page_heading != blank -%}
       <header class="atlas-page__head">
-        <h1 class="atlas-title">{{ page_heading | escape }}</h1>
+        <h1 class="atlas-title"{{ route.in1s_attributes }}>{{ page_heading | escape }}</h1>
         {%- if section.settings.show_updated and entry.updated_at != blank -%}
           <p class="atlas-page__meta">{{ 'sections.main-page.updated' | t }} <time datetime="{{ entry.updated_at | date: '%Y-%m-%d' }}">{{ entry.updated_at | date: '%d %b %Y' }}</time></p>
         {%- endif -%}

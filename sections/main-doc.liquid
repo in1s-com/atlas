@@ -312,7 +312,7 @@
     </details>
   {%- endif -%}
 
-  <article class="atlas-article atlas-doc__article" aria-labelledby="atlas-doc-title">
+  <article class="atlas-article atlas-doc__article" aria-labelledby="atlas-doc-title"{{ entry.in1s_attributes }}>
     {%- if section.settings.show_breadcrumbs -%}
       <nav class="atlas-breadcrumbs atlas-from-sm" aria-label="{{ 'docs.breadcrumbs.label' | t }}">
         <ol class="atlas-breadcrumbs__list" role="list">
