@@ -7,6 +7,7 @@
     "theme_documentation_url": "https://github.com/in1s-com/atlas#readme",
     "theme_support_url": "https://github.com/in1s-com/atlas/issues",
     "theme_supports": {
+      "form_availability": 2,
       "form_condition_operators": 2,
       "menu_depth": 5
     }

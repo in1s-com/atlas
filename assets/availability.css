@@ -1,0 +1,25 @@
+/* The strip of days under a date and the line that says what is free (snippets/places.liquid). The same file in every theme
+   that shows free places: its buttons are the theme's own form fields (form-field__input), and the theme's stylesheet
+   names the two colours of the chosen day, --places-chosen and --places-chosen-text. Without them it has a ring. */
+.places { display: contents; }
+.form-field:has(> .places__days) { grid-column: 1 / -1; }
+.places__days { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-block-start: 12px; }
+.places__days[hidden] { display: none; }
+.places__shown { flex: 1 0 100%; min-width: 0; }
+.places__list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.places__days .form-field__input { width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 8px 6px; line-height: 1.3; text-align: center; text-wrap: balance; cursor: pointer; }
+.places__days .places__page { flex: none; width: 64px; font-size: 1.25em; line-height: 1; }
+[dir='rtl'] .places__page span { display: inline-block; scale: -1 1; }
+.places__days .places__day[aria-pressed='true'] { background: var(--places-chosen, transparent); color: var(--places-chosen-text, inherit); border-color: var(--places-chosen, currentColor); box-shadow: inset 0 0 0 1px var(--places-chosen, currentColor); font-weight: 700; }
+.places__days .form-field__input:focus-visible { outline: 2px solid var(--places-chosen, currentColor); outline-offset: 2px; }
+.places__days .form-field__input:disabled { opacity: 0.7; cursor: not-allowed; }
+.places__days .places__day:disabled { border-style: dashed; border-color: currentColor; }
+.places__note { display: block; font-size: 0.85em; }
+.places__empty { margin: 0; }
+.places__empty:not(:empty) { padding-block: 10px; }
+.places__status { min-height: 1.6em; margin-block: 8px 0; }
+.form-field__zone { font-weight: 400; }
+.form-field__radio-option { min-height: 44px; }
+@media (forced-colors: active) {
+  .places__days .places__day[aria-pressed='true'] { outline: 3px solid Highlight; }
+}

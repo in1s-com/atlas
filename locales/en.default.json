@@ -49,7 +49,32 @@
     "calculated_pending": "Calculated when you submit",
     "select_placeholder": "Choose one",
     "add_row": "Add row",
-    "remove_row": "Remove"
+    "remove_row": "Remove",
+    "places": {
+      "full": "Full",
+      "full_waiting": "Full, waiting list",
+      "left": "{{ count }} left",
+      "days": "Days",
+      "earlier": "Earlier days",
+      "later": "Later days",
+      "available": "Choices available: {{ count }}",
+      "none": "Nothing is free for this choice. Choose another one.",
+      "none_waiting": "Nothing is free for this choice. Choose another one, or join its waiting list.",
+      "cleared": "Your choice is now full. Choose another one."
+    },
+    "times": {
+      "zone": "{{ zone }} time",
+      "choose": "Choose one",
+      "day_first": "Choose a day first",
+      "others_first": "Make your other choices first",
+      "listed": "Times on this day: {{ count }}",
+      "none": "There are no times on this day. Choose another day.",
+      "no_days": "No times on these days. Look at later days.",
+      "last_days": "These are the last days you can book.",
+      "no_more_days": "There are no more days to book.",
+      "not_offered": "The time you chose is not offered on this day. Choose another one.",
+      "anyone": "No preference"
+    }
   },
   "search": {
     "title": "Search",

@@ -29,13 +29,20 @@
       {%- comment -%} Field Label {%- endcomment -%}
       {% unless field.type == 'hidden' or field.type == 'checkbox' or field.type == 'entity_reference' or field.type == 'submission_reference' %}
         <label class="form-field__label" for="{{ field.html_id }}">
-          {{ field.label | escape }}
+          {{ field.label | escape }}{% if field.scheduled? %} <span class="form-field__zone">({{ 'forms.times.zone' | t: zone: field.timezone }})</span>{% endif %}
           {% if field.required? %}<span class="form-field__required" aria-hidden="true">*</span>{% endif %}
         </label>
       {% endunless %}
 
       {%- comment -%} Field Input by Type {%- endcomment -%}
-      {% case field.type %}
+      {% liquid
+        assign is_choice = field.entry_choice?
+        if field.limited? or field.scheduled?
+          if field.options.size > 0
+            assign is_choice = true
+          endif
+        endif
+      %}{% if is_choice %}{% render 'form-choice', field: field, form: form, condition_disabled: condition_disabled %}{% else %}{% case field.type %}
 
         {% when 'text', 'email', 'tel', 'url', 'number', 'date', 'datetime', 'time' %}
           <input
@@ -185,10 +192,10 @@
           <output
             id="{{ field.html_id }}"
             class="form-field__calculated"
-            data-calculated-pending="{{ calculated_pending | escape }}"
-          >{% if field.computed_value != nil %}{{ field.computed_value | round: field.precision | escape }}{% else %}{{ calculated_pending | escape }}{% endif %}</output>
+            data-calculated-pending="{{ calculated_pending }}"
+          >{% if field.computed_value != nil %}{% if field.amount? %}{{ field.computed_value | escape | money_with_currency: form.currency }}{% else %}{{ field.computed_value | round: field.precision | escape }}{% endif %}{% else %}{{ calculated_pending }}{% endif %}</output>
 
-      {% endcase %}
+      {% endcase %}{% endif %}
 
       {%- comment -%} Info text sits under the input, so fields with and without it stay aligned. {%- endcomment -%}
       {% if field.info != blank and field.type != 'hidden' and field.type != 'entity_reference' and field.type != 'submission_reference' %}
@@ -215,7 +222,7 @@
 {% endfor %}
 
 {%- comment -%} CAPTCHA: shared partial, also used by the hand-rolled sections {%- endcomment -%}
-{% render 'captcha-field', form: form %}
+{% render 'captcha-field', form: form %}{% render 'places', form: form %}
 
 {%- comment -%}
   Repeater rows: every row is renamed to its POSITION after each add and each remove, so no two rows ever post the

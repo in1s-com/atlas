@@ -1,0 +1,62 @@
+{%- comment -%}
+  The control of a field whose choices the form limits, takes from opening hours, or reads from a list of the site: a
+  select or radios with the full ones marked, the times of the day, or the person or place. The same file in every theme
+  that shows free places, with snippets/places.liquid, assets/availability.js and assets/availability.css.
+
+  A full choice is named full and cannot be taken, except the one already chosen; on a form that keeps a waiting list every
+  one can. The number is printed only where the owner shows it. A time the visitor typed stays chosen after a refused
+  submit, listed or not.
+
+  field              - the field, one of form.fields
+  form               - the form
+  condition_disabled - what a field its conditions hide prints on its control
+  offered            - optional, the only option values to print
+  described          - optional, true where the theme prints the error element empty for its own script
+{%- endcomment -%}
+{%- assign full_label = 'forms.places.full' | t -%}
+{%- assign keeps_waiting = form.accepts_when_full? -%}
+{%- if keeps_waiting -%}{%- assign full_label = 'forms.places.full_waiting' | t -%}{%- endif -%}
+{%- capture described_by -%}
+  {%- if field.error != blank %} aria-invalid="true"{% endif -%}
+  {%- if described or field.error != blank %} aria-describedby="{{ field.html_id }}-error"{% endif -%}
+{%- endcapture -%}
+{%- if field.entry_choice? -%}
+  {%- assign chosen = field.value | default: field.default | append: '' -%}
+  <label class="form-field__label" for="{{ field.html_id }}">
+    {{ field.label | escape }}
+    {% if field.required? %}<span class="form-field__required" aria-hidden="true">*</span>{% endif %}
+  </label>
+  <select id="{{ field.html_id }}" name="{{ field.name }}" class="form-field__select" {{ condition_disabled }} {% if field.required? %}required{% endif %}{{ described_by }}>
+    <option value="">{% if field.required? %}{{ 'forms.times.choose' | t }}{% else %}{{ 'forms.times.anyone' | t }}{% endif %}</option>
+    {%- for entry in field.entries -%}
+      {%- assign entry_id = entry.id | append: '' %}
+      <option value="{{ entry.id }}"{% if entry_id == chosen %} selected{% endif %}>{{ entry.title | escape }}</option>
+    {%- endfor %}
+  </select>
+{%- elsif field.type == 'radio' -%}
+  <div class="form-field__radio-group" role="radiogroup" aria-label="{{ field.label | escape }}"{{ described_by }}>
+    {%- for option in field.options -%}
+      {%- if offered -%}{%- unless offered contains option.value -%}{%- continue -%}{%- endunless -%}{%- endif %}
+      <label class="form-field__radio-option">
+        <input type="radio" name="{{ field.name }}" value="{{ option.value | escape }}" {% if option.full? and option.value != field.value and keeps_waiting != true %}disabled data-places-disabled{% else %}{{ condition_disabled }}{% endif %} {% if field.value == option.value %}checked{% endif %} {% if field.required? %}required{% endif %}>
+        <span class="form-field__radio-label" data-places-label="{{ option.label | escape }}">{{ option.label | escape }}{% if option.full? %} ({{ full_label }}){% elsif option.remaining != nil %} ({{ 'forms.places.left' | t: count: option.remaining }}){% endif %}</span>
+      </label>
+    {%- endfor %}
+  </div>
+{%- else -%}
+  {%- assign kept_time = nil -%}
+  {%- if field.scheduled? -%}
+    {%- assign kept_time = field.value -%}
+    {%- for option in field.options -%}{%- if option.value == field.value -%}{%- assign kept_time = nil -%}{%- endif -%}{%- endfor -%}
+  {%- endif -%}
+  <select id="{{ field.html_id }}" name="{{ field.name }}" class="form-field__select" {{ condition_disabled }} {% if field.required? %}required{% endif %}{{ described_by }}>
+    <option value="">{% if field.placeholder != blank %}{{ field.placeholder | escape }}{% else %}{{ 'forms.times.choose' | t }}{% endif %}</option>
+    {%- if kept_time != blank %}
+    <option value="{{ kept_time | escape }}" selected>{{ kept_time | escape }}</option>
+    {%- endif -%}
+    {%- for option in field.options -%}
+      {%- if offered -%}{%- unless offered contains option.value -%}{%- continue -%}{%- endunless -%}{%- endif %}
+    <option value="{{ option.value | escape }}"{% if field.value == option.value %} selected{% elsif option.full? and keeps_waiting != true %} disabled data-places-disabled{% endif %} data-places-label="{{ option.label | escape }}">{{ option.label | escape }}{% if option.full? %} ({{ full_label }}){% elsif option.remaining != nil %} ({{ 'forms.places.left' | t: count: option.remaining }}){% endif %}</option>
+    {%- endfor %}
+  </select>
+{%- endif -%}

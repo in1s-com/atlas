@@ -1,0 +1,49 @@
+{%- comment -%}
+  The free places and times of a form, for assets/availability.js: the fields they depend on, where to ask, the words, the
+  strip of days the script fills and puts under the date, and the line that says what it found. It brings its own style and
+  script, so only a page with such a form loads them, and prints nothing for any other form. The same file in every theme
+  that shows free places, with snippets/form-choice.liquid.
+
+  Without the script the choices marked by snippets/form-choice.liquid are what a visitor sees, and a time is typed. With a
+  waiting list (data-waits) a full choice is marked and can still be taken.
+  Usage, inside the form tag: render 'places', form: form
+{%- endcomment -%}
+{%- for field in form.fields -%}
+  {%- if field.scheduled? -%}{%- assign hours = field.schedule -%}{%- endif -%}
+{%- endfor -%}
+{%- capture limited_fields -%}
+  {%- for field in form.fields -%}
+    {%- if field.limited? or field.scheduled? or field.id == hours.date_field or field.id == hours.entry_field -%}
+      {"id": {{ field.id | json }}, "type": {{ field.type | json }}, "name": {{ field.name | json }}
+      {%- unless field.limited? -%}, "unlimited": true{%- endunless -%}
+      {%- unless field.required? -%}, "optional": true{%- endunless -%}
+      {%- if field.scheduled? -%}, "hours": {{ hours | json }}, "kept": {{ field.value | json }}{%- endif -%}},
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign limited_fields = limited_fields | strip -%}
+{%- if limited_fields != blank -%}
+  {%- assign full_label = 'forms.places.full' | t -%}
+  {%- assign none_label = 'forms.places.none' | t -%}
+  {%- if form.accepts_when_full? -%}
+    {%- assign full_label = 'forms.places.full_waiting' | t -%}
+    {%- assign none_label = 'forms.places.none_waiting' | t -%}
+  {%- endif -%}
+  {%- assign places_path = '/forms/' | append: form.handle | append: '/availability' -%}
+  <div class="places" data-places data-url="{{ places_path | route_url | escape }}" data-fields="[{{ limited_fields | escape }}null]" {% if form.accepts_when_full? %}data-waits{% endif %}
+    data-full="{{ full_label }}" data-left="{{ 'forms.places.left' | t: count: '[count]' }}"
+    data-available="{{ 'forms.places.available' | t: count: '[count]' }}" data-none="{{ none_label }}"
+    data-cleared="{{ 'forms.places.cleared' | t }}"
+    {%- if hours %} data-choose="{{ 'forms.times.choose' | t }}" data-day-first="{{ 'forms.times.day_first' | t }}"
+    data-others-first="{{ 'forms.times.others_first' | t }}" data-times="{{ 'forms.times.listed' | t: count: '[count]' }}"
+    data-no-times="{{ 'forms.times.none' | t }}" data-no-days="{{ 'forms.times.no_days' | t }}" data-last-days="{{ 'forms.times.last_days' | t }}" data-no-more-days="{{ 'forms.times.no_more_days' | t }}" data-not-offered="{{ 'forms.times.not_offered' | t }}"{% endif -%}>
+    <div class="places__days" role="group" aria-label="{{ 'forms.places.days' | t }}" data-places-days hidden>
+      <div class="places__shown"><div class="places__list" data-places-list></div><p class="places__empty" role="status" data-places-empty></p></div>
+      <button class="form-field__input places__page" type="button" aria-label="{{ 'forms.places.earlier' | t }}" data-places-earlier><span aria-hidden="true">&lsaquo;</span></button>
+      <button class="form-field__input places__page" type="button" aria-label="{{ 'forms.places.later' | t }}" data-places-later><span aria-hidden="true">&rsaquo;</span></button>
+    </div>
+    <p class="places__status" role="status" data-places-status></p>
+    <link rel="stylesheet" href="{{ 'availability.css' | asset_url }}">
+    <script src="{{ 'availability.js' | asset_url }}" defer></script>
+  </div>
+{%- endif -%}

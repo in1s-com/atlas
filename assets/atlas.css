@@ -1486,6 +1486,12 @@
     accent-color: var(--atlas-primary-button);
   }
 
+  /* The chosen day of a form that shows free days (assets/availability.css). */
+  .places__days {
+    --places-chosen: var(--atlas-primary-button);
+    --places-chosen-text: var(--atlas-primary-button-label);
+  }
+
   .form-field__repeater-rows {
     display: flex;
     flex-direction: column;

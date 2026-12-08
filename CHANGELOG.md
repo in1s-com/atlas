@@ -3,6 +3,14 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.4.0 - 2026-12-08
+
+- Forms show what can be booked: the free days under a date, the times of the chosen day, choices that are full, and a person
+  or place to choose, for a form whose limit or opening hours use them. Only a page with such a form loads its style and script;
+  every other form is unchanged.
+- A form that could not be sent shows an amount of money with its currency.
+- The text of a calculated field shows accented letters as they are.
+
 ## 1.3.1 - 2026-12-05
 
 - A heading whose text setting is cleared renders no empty element.
