@@ -47,10 +47,14 @@
     const empty = root.querySelector('[data-places-empty]');
     const isList = (field) => field.type === 'select' || field.type === 'radio' || Boolean(field.hours);
     const controlsOf = (field) => Array.from(form.elements).filter((control) => control.name === field.name);
-    /** The time that offers the website's hours, with the date and the person or place its times depend on. */
+    /**
+     * The time that offers the website's hours, with the date and the person or place its times depend on, and what is booked
+     * where that says how long it takes.
+     */
     const scheduled = fields.find((field) => field.hours);
     const date = fields.find((field) => (scheduled ? field.id === scheduled.hours.date_field : field.type === 'date'));
     const person = scheduled && fields.find((field) => field.id === scheduled.hours.entry_field);
+    const service = scheduled && fields.find((field) => field.id === scheduled.hours.length_field);
     const dateInput = date && controlsOf(date)[0];
 
     let today = null;
@@ -92,7 +96,7 @@
     // Whether `other` must be chosen before `field` can be asked about. The times of the hours and their days are listed
     // without the rest of the limit.
     function isNeeded(other, field) {
-      return scheduled && (field === scheduled || field === date) ? other === date || other === person : !other.unlimited;
+      return scheduled && (field === scheduled || field === date) ? other === date || other === person || other === service : !other.unlimited;
     }
 
     // The address that asks about `field`, or null while another field is not chosen; `open` may stay unanswered.
@@ -103,7 +107,7 @@
         const answer = answerOf(other);
         if (other === open && answer !== null) continue;
         // No person or place is an answer too, where the form takes none: the hours are then everyone's.
-        if (answer === '' && !(other === person && other.optional)) {
+        if (answer === '' && !(other === person && other !== service && other.optional)) {
           if (isNeeded(other, field)) return null;
           continue;
         }
@@ -124,7 +128,7 @@
         const address = answerOf(field) === null ? null : addressFor(field);
         if (address) found.push({ field, address });
         else {
-          if (field === scheduled && answerOf(field) !== null) offer([], answerOf(date) === '' ? root.dataset.dayFirst : root.dataset.othersFirst);
+          if (field === scheduled && answerOf(field) !== null) offer([], answerOf(date) === '' && !(service && answerOf(service) === '') ? root.dataset.dayFirst : root.dataset.othersFirst);
           mark(field, null);
           if (answered.delete(field)) status.textContent = '';
         }
@@ -138,8 +142,25 @@
       return found;
     }
 
+    // Whoever does not do what is chosen cannot be chosen for it. The server refuses them too, and lists no times for them.
+    function closePeople() {
+      const control = person && service && person.offers ? controlsOf(person)[0] : null;
+      if (!control || control.tagName !== 'SELECT') return;
+      const wantedService = answerOf(service);
+      for (const option of Array.from(control.options)) {
+        if (option.value === '' || option.value === 'any') continue;
+        const isClosed = Boolean(wantedService) && !(person.offers[option.value] ?? []).includes(Number(wantedService));
+        if (isClosed && option.selected) {
+          control.value = '';
+          tell(control);
+        }
+        option.disabled = isClosed;
+      }
+    }
+
     // Asks what the visitor's last change made unknown. A newer choice ends an older request, and its late answer is dropped.
     async function refresh(again = false) {
+      closePeople();
       const asked = questions(again).filter(({ field, address }) => again || answered.get(field) !== address);
       const key = asked.map((question) => question.address).join(' ');
       if (request && key === pending) return;

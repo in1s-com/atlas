@@ -13,10 +13,11 @@
 {%- endfor -%}
 {%- capture limited_fields -%}
   {%- for field in form.fields -%}
-    {%- if field.limited? or field.scheduled? or field.id == hours.date_field or field.id == hours.entry_field -%}
+    {%- if field.limited? or field.scheduled? or field.id == hours.date_field or field.id == hours.entry_field or field.id == hours.length_field -%}
       {"id": {{ field.id | json }}, "type": {{ field.type | json }}, "name": {{ field.name | json }}
       {%- unless field.limited? -%}, "unlimited": true{%- endunless -%}
       {%- unless field.required? -%}, "optional": true{%- endunless -%}
+      {%- if field.offers -%}, "offers": {{ field.offers | json }}{%- endif -%}
       {%- if field.scheduled? -%}, "hours": {{ hours | json }}, "kept": {{ field.value | json }}{%- endif -%}},
     {%- endif -%}
   {%- endfor -%}

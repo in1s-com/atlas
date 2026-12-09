@@ -28,6 +28,9 @@
   </label>
   <select id="{{ field.html_id }}" name="{{ field.name }}" class="form-field__select" {{ condition_disabled }} {% if field.required? %}required{% endif %}{{ described_by }}>
     <option value="">{% if field.required? %}{{ 'forms.times.choose' | t }}{% else %}{{ 'forms.times.anyone' | t }}{% endif %}</option>
+    {%- if field.anyone? %}
+    <option value="any"{% if chosen == 'any' %} selected{% endif %}>{{ 'forms.times.anyone' | t }}</option>
+    {%- endif -%}
     {%- for entry in field.entries -%}
       {%- assign entry_id = entry.id | append: '' %}
       <option value="{{ entry.id }}"{% if entry_id == chosen %} selected{% endif %}>{{ entry.title | escape }}</option>

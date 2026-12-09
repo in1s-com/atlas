@@ -3,6 +3,11 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.5.0 - 2026-12-09
+
+- A booking that takes as long as what is chosen (a service) lists its times once that choice is made, and a visitor can leave
+  the person to the form ("No preference") where the form allows it. People who do not do the chosen service cannot be chosen.
+
 ## 1.4.0 - 2026-12-08
 
 - Forms show what can be booked: the free days under a date, the times of the chosen day, choices that are full, and a person
