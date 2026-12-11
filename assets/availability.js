@@ -45,7 +45,10 @@
     const status = root.querySelector('[data-places-status]');
     const waits = root.hasAttribute('data-waits');
     const empty = root.querySelector('[data-places-empty]');
-    const isList = (field) => field.type === 'select' || field.type === 'radio' || Boolean(field.hours);
+    // A reference field lists its entries like a dropdown (a timetable's sessions), but for the fields a time from opening
+    // hours depends on (the person, what is booked): the hours decide those, and the server counts no places for them.
+    const isList = (field) => field.type === 'select' || field.type === 'radio' || Boolean(field.hours)
+      || (field.type === 'entity_reference' && !(scheduled && [scheduled.hours.entry_field, scheduled.hours.length_field].includes(field.id)));
     const controlsOf = (field) => Array.from(form.elements).filter((control) => control.name === field.name);
     /**
      * The time that offers the website's hours, with the date and the person or place its times depend on, and what is booked

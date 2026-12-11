@@ -3,6 +3,11 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.6.2 - 2026-12-11
+
+- A choice from a list of entries (a timetable's sessions) shows the places left of each entry and marks a full one, as a
+  dropdown's options do.
+
 ## 1.6.1 - 2026-12-11
 
 - A form that shows free days offers, to a visitor without scripts, links to the next 14 days, each showing that day's places.
