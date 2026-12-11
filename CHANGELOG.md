@@ -3,6 +3,11 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.6.0 - 2026-12-11
+
+- The theme states the website type it is made for (`documentation`), so the Create website wizard lists it for a docs site.
+- The theme lists its quick settings (`quick_settings`: the logo), which the wizard asks for when a website is created.
+
 ## 1.5.0 - 2026-12-09
 
 - A booking that takes as long as what is chosen (a service) lists its times once that choice is made, and a visitor can leave

@@ -27,6 +27,25 @@
         <h4 class="form-field__header">{{ sub_field.label | escape }}</h4>
       {% elsif sub_field.type == 'paragraph' %}
         <p class="form-field__paragraph">{{ sub_field.info | default: sub_field.label | escape }}</p>
+      {%- comment -%}
+        A reference column chooses one entry of its list, as a list of the list's published entries; a failed submit's
+        re-render chooses again what was posted. A column with no list to offer keeps the plain input below.
+      {%- endcomment -%}
+      {% elsif sub_field.type == 'entity_reference' and sub_field.entries.size > 0 %}
+        {%- assign row_reference_chosen = row_data[sub_field.id] | append: '' -%}
+        <label class="form-field__label form-field__label--sub">{{ sub_field.label | escape }}</label>
+        <select
+          name="{{ field.name }}[{{ row }}][{{ sub_field.id }}]"
+          {{ condition_disabled }}
+          class="form-field__select"
+          aria-label="{{ sub_field.label | escape }}"
+        >
+          <option value="">{{ 'forms.select_placeholder' | t }}</option>
+          {%- for row_reference_entry in sub_field.entries -%}
+            {%- assign row_reference_id = row_reference_entry.id | append: '' %}
+            <option value="{{ row_reference_entry.id }}"{% if row_reference_id == row_reference_chosen %} selected{% endif %}>{{ row_reference_entry.title | escape }}</option>
+          {%- endfor %}
+        </select>
       {% else %}
         <label class="form-field__label form-field__label--sub">{{ sub_field.label | escape }}</label>
         <input
@@ -34,6 +53,7 @@
           name="{{ field.name }}[{{ row }}][{{ sub_field.id }}]"
           {{ condition_disabled }}
           class="form-field__input"
+          aria-label="{{ sub_field.label | escape }}"
           {% if sub_field.html_type == 'checkbox' %}value="1"{% endif %}
           {% if sub_field.html_type == 'checkbox' %}{% if row_data[sub_field.id] %}checked{% endif %}{% elsif row_data and sub_field.html_type != 'file' %}value="{{ row_data[sub_field.id] | escape }}"{% endif %}
         />

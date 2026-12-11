@@ -1,6 +1,7 @@
 {
   "handle": "pages",
   "name": "Pages",
+  "singular_name": "Page",
   "description": "Pages outside the documentation: about, contact, legal.",
   "route_prefix": "pages",
   "page_config": "entry_only",

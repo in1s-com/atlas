@@ -1,4 +1,5 @@
-/* The strip of days under a date and the line that says what is free (snippets/places.liquid). The same file in every theme
+/* The strip of days under a date and the line that says what is free (snippets/places.liquid), and the line of a field
+   whose hours nobody has checked yet (snippets/form-fields.liquid). The same file in every theme
    that shows free places: its buttons are the theme's own form fields (form-field__input), and the theme's stylesheet
    names the two colours of the chosen day, --places-chosen and --places-chosen-text. Without them it has a ring. */
 .places { display: contents; }
@@ -18,7 +19,8 @@
 .places__empty { margin: 0; }
 .places__empty:not(:empty) { padding-block: 10px; }
 .places__status { min-height: 1.6em; margin-block: 8px 0; }
-.form-field__zone { font-weight: 400; }
+.form-field__zone { display: block; font-size: 0.875em; font-weight: 400; }
+.form-field__soon { margin-block: 8px 0; }
 .form-field__radio-option { min-height: 44px; }
 @media (forced-colors: active) {
   .places__days .places__day[aria-pressed='true'] { outline: 3px solid Highlight; }

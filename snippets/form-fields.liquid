@@ -28,10 +28,24 @@
 
       {%- comment -%} Field Label {%- endcomment -%}
       {% unless field.type == 'hidden' or field.type == 'checkbox' or field.type == 'entity_reference' or field.type == 'submission_reference' %}
-        <label class="form-field__label" for="{{ field.html_id }}">
-          {{ field.label | escape }}{% if field.scheduled? %} <span class="form-field__zone">({{ 'forms.times.zone' | t: zone: field.timezone }})</span>{% endif %}
-          {% if field.required? %}<span class="form-field__required" aria-hidden="true">*</span>{% endif %}
+        <label class="form-field__label" for="{{ field.html_id }}" id="{{ field.html_id }}-label">
+          {{ field.label | escape }}
+          {% if field.required? %}<span class="form-field__required" aria-hidden="true">*</span>{% if field.type == 'checkbox_group' or field.type == 'repeater' %}<span class="atlas-visually-hidden"> {{ 'forms.required' | t }}</span>{% endif %}{% endif %}
+          {% if field.scheduled? %}<span class="form-field__zone">{{ 'forms.times.zone' | t: zone: field.timezone, offset: field.timezone_offset }}</span>{% endif %}
         </label>
+        {%- comment -%}
+          Hours nobody has checked yet offer no time: the field says that booking opens soon, and how to book meanwhile.
+        {%- endcomment -%}
+        {% if field.hours_unchecked? %}
+          <p class="form-field__soon" role="status">
+            {{ 'forms.times.opens_soon' | t }}
+            {%- if site.phone != blank or site.email != blank %} {{ 'forms.times.book_by' | t }}
+              {%- if site.phone != blank %} <a href="tel:{{ site.phone | remove: ' ' | escape }}">{{ site.phone | escape }}</a>{% endif -%}
+              {%- if site.phone != blank and site.email != blank %} ·{% endif -%}
+              {%- if site.email != blank %} <a href="mailto:{{ site.email | escape }}">{{ site.email | escape }}</a>{% endif -%}
+            {%- endif %}
+          </p>
+        {% endif %}
       {% endunless %}
 
       {%- comment -%} Field Input by Type {%- endcomment -%}
@@ -90,7 +104,7 @@
           </select>
 
         {% when 'radio' %}
-          <div class="form-field__radio-group">
+          <div class="form-field__radio-group" role="radiogroup" aria-labelledby="{{ field.html_id }}-label"{% if field.required? %} aria-required="true"{% endif %}>
             {% for option in field.options %}
               <label class="form-field__radio-option">
                 <input
@@ -115,13 +129,14 @@
               {{ condition_disabled }}
               value="1"
               {% if field.value %}checked{% endif %}
+              {% if field.required? %}required{% endif %}
             />
             <span>{{ field.label | escape }}</span>
             {% if field.required? %}<span class="form-field__required" aria-hidden="true">*</span>{% endif %}
           </label>
 
         {% when 'checkbox_group' %}
-          <div class="form-field__checkbox-group">
+          <div class="form-field__checkbox-group" role="group" aria-labelledby="{{ field.html_id }}-label">
             {% for option in field.options %}
               <label class="form-field__checkbox-option">
                 <input
@@ -165,7 +180,7 @@
           />
 
         {% when 'repeater' %}
-          <div class="form-field__repeater" data-repeater data-repeater-name="{{ field.name }}" data-min-rows="{{ field.min_rows }}" data-max-rows="{{ field.max_rows }}">
+          <div class="form-field__repeater" role="group" aria-labelledby="{{ field.html_id }}-label" data-repeater data-repeater-name="{{ field.name }}" data-min-rows="{{ field.min_rows }}" data-max-rows="{{ field.max_rows }}">
             {%- comment -%}
               A failed submit's re-render brings back the rows the visitor filled in (`field.rows`, empty on any other
               render), padded with blank rows up to min_rows. The <template> copy is always blank.

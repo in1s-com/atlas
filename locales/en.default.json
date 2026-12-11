@@ -57,13 +57,13 @@
       "days": "Days",
       "earlier": "Earlier days",
       "later": "Later days",
-      "available": "Choices available: {{ count }}",
+      "available": "{{ count }} still free",
       "none": "Nothing is free for this choice. Choose another one.",
       "none_waiting": "Nothing is free for this choice. Choose another one, or join its waiting list.",
       "cleared": "Your choice is now full. Choose another one."
     },
     "times": {
-      "zone": "{{ zone }} time",
+      "zone": "Times are in {{ zone }} ({{ offset }})",
       "choose": "Choose one",
       "day_first": "Choose a day first",
       "others_first": "Make your other choices first",
@@ -73,8 +73,11 @@
       "last_days": "These are the last days you can book.",
       "no_more_days": "There are no more days to book.",
       "not_offered": "The time you chose is not offered on this day. Choose another one.",
-      "anyone": "No preference"
-    }
+      "anyone": "No preference",
+      "opens_soon": "Online booking opens soon.",
+      "book_by": "Call or write to us to book:"
+    },
+    "required": "required"
   },
   "search": {
     "title": "Search",

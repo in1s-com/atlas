@@ -1,6 +1,7 @@
 {
   "handle": "docs",
   "name": "Docs",
+  "singular_name": "Doc",
   "description": "Documentation pages, written in Markdown",
   "route_prefix": "docs",
   "page_config": "entry_only",

@@ -1,6 +1,7 @@
 {
   "handle": "changelog",
   "name": "Changelog",
+  "singular_name": "Release",
   "description": "Releases, newest first: the version, the date, a summary and the changes by kind.",
   "route_prefix": "changelog",
   "page_config": "listing_only",
