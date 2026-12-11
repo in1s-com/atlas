@@ -3,6 +3,11 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.6.1 - 2026-12-11
+
+- A form that shows free days offers, to a visitor without scripts, links to the next 14 days, each showing that day's places.
+  A link carries the day alone, never an answer the visitor typed.
+
 ## 1.6.0 - 2026-12-11
 
 - The theme states the website type it is made for (`documentation`), so the Create website wizard lists it for a docs site.

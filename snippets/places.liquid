@@ -4,7 +4,8 @@
   script, so only a page with such a form loads them, and prints nothing for any other form. The same file in every theme
   that shows free places, with snippets/form-choice.liquid.
 
-  Without the script the choices marked by snippets/form-choice.liquid are what a visitor sees, and a time is typed. With a
+  Without the script the choices marked by snippets/form-choice.liquid are what a visitor sees, and a time is typed; links
+  to the next two weeks show another day's places. With a
   waiting list (data-waits) a full choice is marked and can still be taken.
   Usage, inside the form tag: render 'places', form: form
 {%- endcomment -%}
@@ -47,4 +48,23 @@
     <link rel="stylesheet" href="{{ 'availability.css' | asset_url }}">
     <script src="{{ 'availability.js' | asset_url }}" defer></script>
   </div>
+  {%- comment -%}
+    Without the script, links to the next two weeks: each reloads the page with that day chosen, which the form takes from
+    the address for this field alone, so the places shown are that day's. Nothing a visitor typed is in the link.
+  {%- endcomment -%}
+  {%- for field in form.fields -%}
+    {%- if field.type == 'date' -%}{%- if field.limited? or field.id == hours.date_field -%}
+      {%- assign day_name = 'form_' | append: form.handle | append: '[' | append: field.id | append: ']' | url_param_escape -%}
+      {%- assign first_day = 'now' | in_timezone | date: '%Y-%m-%d' | append: ' 12:00' | date: '%s' -%}
+      <noscript>
+        <nav class="places__no-script" aria-label="{{ 'forms.places.days' | t }}">
+          {%- for i in (0..13) -%}
+            {%- assign day_at = i | times: 86400 | plus: first_day | in_timezone -%}
+            {%- assign day = day_at | date: '%Y-%m-%d' -%}
+            <a class="places__day-link" href="?{{ day_name }}={{ day }}" rel="nofollow"{% if field.value == day %} aria-current="date"{% endif %}>{{ day_at | date: '%a %e %b' }}</a>
+          {%- endfor -%}
+        </nav>
+      </noscript>
+    {%- endif -%}{%- endif -%}
+  {%- endfor -%}
 {%- endif -%}

@@ -22,6 +22,9 @@
 .form-field__zone { display: block; font-size: 0.875em; font-weight: 400; }
 .form-field__soon { margin-block: 8px 0; }
 .form-field__radio-option { min-height: 44px; }
+.places__no-script { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.places__day-link { padding: 8px 12px; border: 1px solid currentColor; border-radius: 8px; color: inherit; }
+.places__day-link[aria-current='date'] { font-weight: 700; }
 @media (forced-colors: active) {
   .places__days .places__day[aria-pressed='true'] { outline: 3px solid Highlight; }
 }
