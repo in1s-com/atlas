@@ -3,6 +3,11 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.6.3 - 2026-12-12
+
+- A phone number beside a booking form reads left to right on a right-to-left page.
+- The theme no longer lists the website type `portfolio`.
+
 ## 1.6.2 - 2026-12-11
 
 - A choice from a list of entries (a timetable's sessions) shows the places left of each entry and marks a full one, as a

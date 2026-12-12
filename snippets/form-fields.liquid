@@ -40,7 +40,7 @@
           <p class="form-field__soon" role="status">
             {{ 'forms.times.opens_soon' | t }}
             {%- if site.phone != blank or site.email != blank %} {{ 'forms.times.book_by' | t }}
-              {%- if site.phone != blank %} <a href="tel:{{ site.phone | remove: ' ' | escape }}">{{ site.phone | escape }}</a>{% endif -%}
+              {%- if site.phone != blank %} <a href="tel:{{ site.phone | remove: ' ' | escape }}" dir="ltr">{{ site.phone | escape }}</a>{% endif -%}
               {%- if site.phone != blank and site.email != blank %} ·{% endif -%}
               {%- if site.email != blank %} <a href="mailto:{{ site.email | escape }}">{{ site.email | escape }}</a>{% endif -%}
             {%- endif %}
