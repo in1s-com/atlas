@@ -3,6 +3,12 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.7.2 - 2026-12-12
+
+- A full form that takes payment and keeps a waiting list says so before it is sent: the visitor joins the list and pays
+  nothing now. The sentence is in the translations, `forms.payment.waiting`.
+- A form's total is asked again when a day or a time changes too.
+
 ## 1.7.1 - 2026-12-12
 
 - A form with an amount of money shows its total before it is sent, and again after each change. A form that takes payment

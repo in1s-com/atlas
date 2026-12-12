@@ -242,7 +242,7 @@
 {% render 'captcha-field', form: form %}{% render 'places', form: form %}
 {%- if form.takes_payment? -%}
   {%- comment -%} Sending this form opens the payment page, so the visitor reads it before they press the button. {%- endcomment -%}
-  <p class="form-field form-field__info" data-payment-next>{{ 'forms.payment.next' | t }}</p>
+  <p class="form-field form-field__info" data-payment-next data-payment-waiting="{{ 'forms.payment.waiting' | t | escape }}">{{ 'forms.payment.next' | t }}</p>
 {%- endif -%}
 
 {%- comment -%}
@@ -573,7 +573,7 @@
     var answers = new FormData();
     Array.prototype.forEach.call(scope.elements || [], function(control) {
       if (!control.name || control.disabled || !/^form_/.test(control.name)) return;
-      if (!/^(select-one|select-multiple|radio|checkbox|number|range|hidden)$/.test(control.type)) return;
+      if (!/^(select-one|select-multiple|radio|checkbox|number|range|date|time|hidden)$/.test(control.type)) return;
       if ((control.type === 'radio' || control.type === 'checkbox') && !control.checked) return;
       if (control.type === 'select-multiple') {
         Array.prototype.forEach.call(control.selectedOptions, function(option) { answers.append(control.name, option.value); });
@@ -592,9 +592,13 @@
       .then(function(answer) {
         clearTimeout(patience);
         if (asked !== totalsAsked) return;
-        /* Nothing is paid for a total of 0, so the sentence about the payment page goes with it. */
+        /* Nothing is paid for a total of 0, so the sentence about the payment page goes with it. Where these answers would
+           join the waiting list nothing is paid yet either, and it says that instead. */
         var next = scope.querySelector('[data-payment-next]');
         if (next) {
+          if (!next.hasAttribute('data-payment-next-text')) next.setAttribute('data-payment-next-text', next.textContent);
+          var said = next.getAttribute(answer && answer.waits ? 'data-payment-waiting' : 'data-payment-next-text');
+          if (next.textContent !== said) next.textContent = said;
           next.hidden = totals.every(function(output) {
             var total = answer && answer.amounts ? answer.amounts[output.getAttribute('data-amount')] : null;
             return Boolean(total) && Number(total.decimal) === 0;

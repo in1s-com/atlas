@@ -79,7 +79,8 @@
     },
     "payment": {
       "total": "Shown before you pay",
-      "next": "You pay on the next page, a secure payment page. Nothing is charged until you confirm there."
+      "next": "You pay on the next page, a secure payment page. Nothing is charged until you confirm there.",
+      "waiting": "There is no free place right now. Sending this puts you on the waiting list, and you pay nothing now."
     },
     "required": "required"
   },
