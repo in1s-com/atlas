@@ -3,6 +3,17 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.7.0 - 2026-12-12
+
+- On a phone a table's rows read as records: the first cell is the title and every other cell sits under its column's
+  heading, so no column is cut off. Assistive technology still meets a table.
+- A table's first column wraps, so one long name no longer squeezes the other columns. A table whose headings are all
+  empty shows no heading row.
+- The contents rail never scrolls sideways: a long name wraps, after an underscore where it has one. On a page with
+  third-level headings alone they are not indented.
+- An argument's explanation in a parameter list may hold lists and code blocks, spaced as in the page's text.
+- A name in a heading is set in the mono face without the chip behind it.
+
 ## 1.6.3 - 2026-12-12
 
 - A phone number beside a booking form reads left to right on a right-to-left page.

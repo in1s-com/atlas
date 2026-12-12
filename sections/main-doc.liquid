@@ -104,7 +104,8 @@
   h2-h4 an id (letters, digits and hyphens, already attribute-escaped, so it is printed back as it came), escapes the
   heading text, and never writes `">` inside an id, so the id ends at the first `"` and the text at the first `</h`.
   The text is the heading's own HTML with its tags removed (closing inline tags first, so no space is left before
-  punctuation; `strip_html` decodes entities), then escaped.
+  punctuation; `strip_html` decodes entities), then escaped. A long name such as `my_long_name` may break after each
+  underscore, so it wraps in the rail between its words.
 {%- endcomment -%}
 {%- liquid
   assign atlas_doc_toc_count = 0
@@ -124,7 +125,7 @@
         assign atlas_doc_id = atlas_doc_rest | split: '"' | first
         assign atlas_doc_prefix = atlas_doc_id | append: '">'
         assign atlas_doc_inner = atlas_doc_rest | remove_first: atlas_doc_prefix | split: '</h' | first
-        assign atlas_doc_text = atlas_doc_inner | remove: '</code>' | remove: '</em>' | remove: '</strong>' | remove: '</a>' | remove: '</del>' | remove: '</kbd>' | strip_html | escape
+        assign atlas_doc_text = atlas_doc_inner | remove: '</code>' | remove: '</em>' | remove: '</strong>' | remove: '</a>' | remove: '</del>' | remove: '</kbd>' | strip_html | escape | replace: '_', '_<wbr>'
         if atlas_doc_id != blank and atlas_doc_text != blank
           assign atlas_doc_toc_count = atlas_doc_toc_count | plus: 1
           assign atlas_doc_item = '<li class="atlas-toc__item atlas-toc__item--h' | append: atlas_doc_level | append: '"><a class="atlas-toc__link" href="#' | append: atlas_doc_id | append: '">' | append: atlas_doc_text | append: '</a></li>'

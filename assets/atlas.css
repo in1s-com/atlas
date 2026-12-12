@@ -515,8 +515,9 @@
     align-self: start;
     max-height: calc(100vh - var(--atlas-topbar-height));
     padding-block: 32px 64px;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
+    scrollbar-color: var(--atlas-border-strong) transparent;
     scrollbar-width: thin;
   }
 
@@ -810,6 +811,13 @@
 
   .atlas-prose > :is(h2, h3, h4, h5, h6):first-child {
     margin-block-start: 0;
+  }
+
+  /* A name in a heading is set in the mono face alone: at this size the chip would read as a button. */
+  .atlas-prose :is(h2, h3, h4, h5, h6) code {
+    padding: 0;
+    background: none;
+    font-size: 0.94em;
   }
 
   .atlas-prose :is(strong, b) {

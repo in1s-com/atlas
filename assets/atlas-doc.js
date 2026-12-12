@@ -14,8 +14,9 @@
    MODULES
      .atlas-prose               the components drawn over the `markdown` filter's markup: details, cards,
                                 figures + zoom, code blocks (header, copy, highlighted lines, diff, tree, tabs synced
-                                page-wide and remembered, shell prompts, a single command), Mermaid diagrams, wide
-                                tables made keyboard-scrollable, heading anchors with the copy toast
+                                page-wide and remembered, shell prompts, a single command), Mermaid diagrams,
+                                tables read as records on a phone and keyboard-scrollable when wide, heading
+                                anchors with the copy toast
      [data-atlas-doc]           the contents scroll-spy (top-third band)
      [data-atlas-copy-page]     the Copy page menu
      [data-atlas-feedback]      the feedback vote through the storefront form API
@@ -923,11 +924,37 @@
     }
   }
 
+  /* A phone shows a table's rows as records (atlas-doc.css), so each cell carries its column's heading. Two columns
+     need none: the first names the record and the second describes it. The roles keep it a table to assistive
+     technology, which drops the native ones once the rows are not laid out as a table. */
+  function labelCells(wrapper) {
+    var table = wrapper.querySelector('table');
+    if (!table || !table.tHead || !table.tHead.rows.length) {
+      return;
+    }
+    var headings = Array.prototype.map.call(table.tHead.rows[0].cells, function (cell) { return cell.textContent.trim(); });
+    table.setAttribute('role', 'table');
+    Array.prototype.forEach.call([table.tHead].concat(Array.prototype.slice.call(table.tBodies)), function (group) {
+      group.setAttribute('role', 'rowgroup');
+    });
+    Array.prototype.forEach.call(table.rows, function (row) {
+      row.setAttribute('role', 'row');
+      Array.prototype.forEach.call(row.cells, function (cell, index) {
+        cell.setAttribute('role', cell.tagName === 'TH' ? 'columnheader' : 'cell');
+        if (cell.tagName === 'TD' && index > 0 && headings.length > 2 && headings[index]) {
+          cell.setAttribute('data-label', headings[index]);
+        }
+      });
+    });
+    wrapper.classList.add('atlas-table--records');
+  }
+
   function enhanceTables(prose, cleanups) {
     var wrappers = prose.querySelectorAll('[data-atlas-table]');
     if (!wrappers.length) {
       return;
     }
+    Array.prototype.forEach.call(wrappers, labelCells);
 
     function sync() {
       Array.prototype.forEach.call(wrappers, function (wrapper) {

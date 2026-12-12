@@ -49,8 +49,9 @@
     max-height: calc(100vh - var(--atlas-topbar-height));
     margin-block-start: -32px;
     padding-block: 32px;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
+    scrollbar-color: var(--atlas-border-strong) transparent;
     scrollbar-width: thin;
   }
 
@@ -81,10 +82,12 @@
     font-size: var(--atlas-text-sm);
     line-height: 1.5rem;
     text-decoration: none;
+    overflow-wrap: anywhere;
     transition: color var(--atlas-duration-fast) var(--atlas-ease), border-color var(--atlas-duration-fast) var(--atlas-ease);
   }
 
-  .atlas-toc__item--h3 .atlas-toc__link {
+  /* A third-level heading is indented only under a second-level one: a page without any keeps one edge. */
+  .atlas-toc__item--h2 ~ .atlas-toc__item--h3 .atlas-toc__link {
     padding-inline-start: var(--atlas-space-xl);
   }
 
@@ -1220,9 +1223,10 @@
     font-weight: var(--atlas-weight-bold);
   }
 
-  /* --- Tables: a bordered, rounded panel; cells wrap so a long description stays readable, and below 34rem of room
-     the panel scrolls on its own. The first column (a name) and the headings never wrap; first-column code is bare
-     accent mono --- */
+  /* --- Tables: a bordered, rounded panel. Cells wrap so a long description stays readable, the headings never do, and
+     first-column code is bare accent mono. A table whose headings are all empty shows no heading row. On a phone
+     every row becomes a record: its first cell is the title, and each other cell sits under its heading (the script
+     writes the headings on the cells as `data-label`). Without scripts the panel scrolls on its own instead --- */
   .atlas-table {
     overflow-x: auto;
     border: 1px solid var(--atlas-border);
@@ -1239,8 +1243,12 @@
     min-width: 34rem;
   }
 
-  .atlas-prose .atlas-table :is(th, td:first-child) {
+  .atlas-prose .atlas-table th {
     white-space: nowrap;
+  }
+
+  .atlas-prose .atlas-table thead:not(:has(th:not(:empty))) {
+    display: none;
   }
 
   .atlas-prose .atlas-table th {
@@ -1260,6 +1268,69 @@
     padding: 0;
     background: none;
     color: var(--atlas-accent);
+  }
+
+  @media screen and (max-width: 639.98px) {
+    .atlas-prose .atlas-table--records table {
+      display: block;
+      min-width: 0;
+    }
+
+    .atlas-prose .atlas-table--records :is(tbody, tr, td) {
+      display: block;
+    }
+
+    .atlas-prose .atlas-table--records thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .atlas-prose .atlas-table--records tr {
+      padding: var(--atlas-space-md);
+    }
+
+    .atlas-prose .atlas-table--records tr + tr {
+      border-block-start: 1px solid var(--atlas-border);
+    }
+
+    .atlas-prose .atlas-table--records td {
+      padding: 0;
+      border: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .atlas-prose .atlas-table--records td:first-child {
+      color: var(--atlas-text);
+      font-weight: var(--atlas-weight-semibold);
+    }
+
+    .atlas-prose .atlas-table--records td + td {
+      margin-block-start: var(--atlas-space-xs);
+    }
+
+    .atlas-prose .atlas-table--records td[data-label] {
+      margin-block-start: var(--atlas-space-sm);
+    }
+
+    .atlas-prose .atlas-table--records td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--atlas-text-faint);
+      font-size: var(--atlas-text-xs);
+    }
+
+    /* An empty cell takes no room but stays in the row, so the cells after it keep their column. */
+    .atlas-prose .atlas-table--records td:empty {
+      height: 0;
+      margin: 0;
+    }
+
+    .atlas-prose .atlas-table--records td:empty::before {
+      content: none;
+    }
   }
 
   /* --- Description lists. Stacked by default; a list whose terms start with `code` is a parameter
@@ -1284,8 +1355,17 @@
     margin-block-start: var(--atlas-space-lg);
   }
 
-  .atlas-prose dd > * + * {
+  .atlas-prose dd > * + *,
+  .atlas-prose dd li > * + * {
     margin-block-start: var(--atlas-space-sm);
+  }
+
+  .atlas-prose :is(dd, dd li) > :is(pre, .atlas-code) {
+    margin-block: 0.75rem;
+  }
+
+  .atlas-prose dd > :is(pre, .atlas-code):last-child {
+    margin-block-end: 0;
   }
 
   .atlas-prose dl:has(> dt > code:first-child) {
@@ -1338,8 +1418,12 @@
     font-size: inherit;
   }
 
+  .atlas-prose dl:has(> dt > code:first-child) > dt > em a {
+    color: inherit;
+  }
+
   .atlas-prose dl:has(> dt > code:first-child) > dt > strong {
-    padding: 0 0.25rem;
+    padding: 0 0.375rem;
     border-radius: var(--atlas-radius-xs);
     background: var(--atlas-accent-surface);
     color: var(--atlas-text);
