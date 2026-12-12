@@ -3,6 +3,11 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.7.1 - 2026-12-12
+
+- A form with an amount of money shows its total before it is sent, and again after each change. A form that takes payment
+  says that the visitor pays on the next page.
+
 ## 1.7.0 - 2026-12-12
 
 - On a phone a table's rows read as records: the first cell is the title and every other cell sits under its column's

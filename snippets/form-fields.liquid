@@ -199,15 +199,17 @@
         {% when 'calculated' %}
           {%- comment -%}
             The server computes a calculated field on submit, and the formula is never on the page, so nothing here
-            can update it as the visitor types. `computed_value` is set only on a failed submit's re-render, over the
+            works it out as the visitor types: an amount of money is asked of the server by the script below. `computed_value` is set only on a failed submit's re-render, over the
             values the visitor posted; every other render says the value is calculated on submit, and the script below
             puts that text back once the visitor changes a value.
           {%- endcomment -%}
           {%- assign calculated_pending = 'forms.calculated_pending' | t -%}
+          {%- if field.amount? and form.takes_payment? -%}{%- assign calculated_pending = 'forms.payment.total' | t -%}{%- endif -%}
           <output
             id="{{ field.html_id }}"
             class="form-field__calculated"
             data-calculated-pending="{{ calculated_pending }}"
+            {%- if field.amount? %}{% assign amounts_path = '/forms/' | append: form.handle | append: '/amounts' %} data-amount="{{ field.id | escape }}" data-amounts-url="{{ amounts_path | route_url | escape }}"{% endif %}
           >{% if field.computed_value != nil %}{% if field.amount? %}{{ field.computed_value | escape | money_with_currency: form.currency }}{% else %}{{ field.computed_value | round: field.precision | escape }}{% endif %}{% else %}{{ calculated_pending }}{% endif %}</output>
 
       {% endcase %}{% endif %}
@@ -238,6 +240,10 @@
 
 {%- comment -%} CAPTCHA: shared partial, also used by the hand-rolled sections {%- endcomment -%}
 {% render 'captcha-field', form: form %}{% render 'places', form: form %}
+{%- if form.takes_payment? -%}
+  {%- comment -%} Sending this form opens the payment page, so the visitor reads it before they press the button. {%- endcomment -%}
+  <p class="form-field form-field__info" data-payment-next>{{ 'forms.payment.next' | t }}</p>
+{%- endif -%}
 
 {%- comment -%}
   Repeater rows: every row is renamed to its POSITION after each add and each remove, so no two rows ever post the
@@ -548,13 +554,89 @@
      Once the visitor changes a value, or adds or removes a repeater row, that value describes values they no longer
      have, so it goes back to its pending text. Nothing recomputes it here: the formula is never on the page. */
   function resetCalculated() {
+    totalsChanged(400);
     scope.querySelectorAll('[data-calculated-pending]').forEach(function(output) {
+      if (output.getAttribute('data-amounts-url')) return;
       output.textContent = output.getAttribute('data-calculated-pending');
     });
   }
 
+  /* A total of money is the server's: asked again a moment after each change, so the visitor reads it before they send the
+     form. What it was shown as goes with the form, and a price that rose meanwhile is told before anything is charged. Only
+     the answers a total can read are sent, never a name, an address or a file. Without an answer the pending text stays. */
+  var totals = Array.prototype.slice.call(scope.querySelectorAll('output[data-amounts-url]'));
+  var totalsTimer = null;
+  var totalsAsked = 0;
+
+  function askTotals() {
+    var asked = ++totalsAsked;
+    var answers = new FormData();
+    Array.prototype.forEach.call(scope.elements || [], function(control) {
+      if (!control.name || control.disabled || !/^form_/.test(control.name)) return;
+      if (!/^(select-one|select-multiple|radio|checkbox|number|range|hidden)$/.test(control.type)) return;
+      if ((control.type === 'radio' || control.type === 'checkbox') && !control.checked) return;
+      if (control.type === 'select-multiple') {
+        Array.prototype.forEach.call(control.selectedOptions, function(option) { answers.append(control.name, option.value); });
+        return;
+      }
+      answers.append(control.name, control.value);
+    });
+
+    /* An answer that takes too long is given up, so an old price never stays beside new answers. */
+    var giveUp = typeof AbortController === 'function' ? new AbortController() : null;
+    var patience = setTimeout(function() { if (giveUp) giveUp.abort(); }, 8000);
+
+    fetch(totals[0].getAttribute('data-amounts-url'), { method: 'POST', body: answers, headers: { Accept: 'application/json' }, signal: giveUp ? giveUp.signal : undefined })
+      .then(function(response) { return response.ok ? response.json() : null; })
+      .catch(function() { return null; })
+      .then(function(answer) {
+        clearTimeout(patience);
+        if (asked !== totalsAsked) return;
+        /* Nothing is paid for a total of 0, so the sentence about the payment page goes with it. */
+        var next = scope.querySelector('[data-payment-next]');
+        if (next) {
+          next.hidden = totals.every(function(output) {
+            var total = answer && answer.amounts ? answer.amounts[output.getAttribute('data-amount')] : null;
+            return Boolean(total) && Number(total.decimal) === 0;
+          });
+        }
+        totals.forEach(function(output) {
+          var id = output.getAttribute('data-amount');
+          var total = answer && answer.amounts ? answer.amounts[id] : null;
+          var name = '_amounts[' + id + ']';
+          var shown = Array.prototype.filter.call(scope.elements || [], function(control) { return control.name === name; })[0];
+          var text = total ? total.text : output.getAttribute('data-calculated-pending');
+          output.removeAttribute('aria-busy');
+          output.style.opacity = '';
+          if (output.textContent !== text) output.textContent = text;
+          if (!total) {
+            if (shown) shown.remove();
+            return;
+          }
+          if (!shown) {
+            shown = document.createElement('input');
+            shown.type = 'hidden';
+            shown.name = name;
+            scope.appendChild(shown);
+          }
+          shown.value = total.shown;
+        });
+      });
+  }
+
+  function totalsChanged(delay) {
+    if (totals.length === 0 || !scope.elements) return;
+    totals.forEach(function(output) {
+      output.setAttribute('aria-busy', 'true');
+      output.style.opacity = '0.5';
+    });
+    clearTimeout(totalsTimer);
+    totalsTimer = setTimeout(askTotals, delay);
+  }
+
   scope.addEventListener('input', resetCalculated);
   scope.addEventListener('change', resetCalculated);
+  totalsChanged(0);
 
 })();
 </script>

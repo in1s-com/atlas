@@ -77,6 +77,10 @@
       "opens_soon": "Online booking opens soon.",
       "book_by": "Call or write to us to book:"
     },
+    "payment": {
+      "total": "Shown before you pay",
+      "next": "You pay on the next page, a secure payment page. Nothing is charged until you confirm there."
+    },
     "required": "required"
   },
   "search": {
