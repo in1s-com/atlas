@@ -3,6 +3,12 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.8.0 - 2026-12-14
+
+- When a form's reCAPTCHA v3 check runs for an AI agent in the browser (WebMCP), the agent hears that the form was sent,
+  instead of a failure for a form that went through.
+- Repeater fields' labels are tied to their inputs, and stay tied when rows are added or removed.
+
 ## 1.7.2 - 2026-12-12
 
 - A full form that takes payment and keeps a waiting list says so before it is sent: the visitor joins the list and pays

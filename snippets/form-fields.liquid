@@ -521,6 +521,14 @@
         row.querySelectorAll('[name]').forEach(function(inp) {
           if (inp.name.indexOf(name + '[') === 0) {
             inp.name = name + inp.name.slice(name.length).replace(/^\[\d+\]/, '[' + index + ']');
+            /* A cell's id is its name, so its label (found in the row: a new row's copied id is not unique yet) follows it. */
+            if (inp.id) {
+              var oldId = inp.id;
+              row.querySelectorAll('label[for]').forEach(function(label) {
+                if (label.htmlFor === oldId) { label.htmlFor = inp.name; }
+              });
+              inp.id = inp.name;
+            }
           }
         });
       });
