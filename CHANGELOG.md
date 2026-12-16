@@ -3,6 +3,14 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.9.0 - 2026-12-16
+
+- A new site starts with a Privacy Policy and a Terms of Service page, each with starting text to replace, and the footer
+  menu links to About, Contact, Privacy and Terms. A site that already exists keeps its own pages and menus.
+- A long name in a heading wraps instead of widening the page on a phone.
+- The page vote shows no empty space when its form asks for a captcha.
+- On a phone the two links of the "built with" line wrap without a dot left at the end of the line.
+
 ## 1.8.0 - 2026-12-14
 
 - When a form's reCAPTCHA v3 check runs for an AI agent in the browser (WebMCP), the agent hears that the form was sent,

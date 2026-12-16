@@ -33,6 +33,20 @@
       "data": {
         "content": "<p>Ask a question the docs did not answer, or tell us about a page that could be clearer. Include the page's address when you write about a page.</p>"
       }
+    },
+    {
+      "title": "Privacy Policy",
+      "is_published": true,
+      "data": {
+        "content": "<p>This is a starting point. Replace it with text that is true for your product and this site, and have it checked before you publish.</p><h2>What this policy covers</h2><p>Explain what information this site collects, such as a message sent through the contact form, a vote on whether a page helped, or page statistics, and why.</p><h2>How information is used</h2><p>Say how long you keep it, who in your team reads it and who else handles it for you.</p><h2>Your choices</h2><p>Explain how someone can see, correct or delete what they sent, and how to reach you about it.</p>"
+      }
+    },
+    {
+      "title": "Terms of Service",
+      "is_published": true,
+      "data": {
+        "content": "<p>This is a starting point. Replace it with text that is true for your product and this site, and have it checked before you publish.</p><h2>Using the documentation</h2><p>Say what readers may do with the text and the code examples here, such as copying them into their own projects.</p><h2>Accuracy</h2><p>Say which versions the pages describe, and that details can change between releases.</p><h2>The product's own terms</h2><p>Link to the terms or the license of the product these docs describe.</p><h2>Contact</h2><p>Say how to reach you about these terms.</p>"
+      }
     }
   ]
 }

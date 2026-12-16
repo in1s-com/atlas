@@ -421,7 +421,7 @@
     border-block-start: 1px solid var(--atlas-border);
   }
 
-  .atlas-feedback__form:not(:has(.atlas-feedback)) {
+  .atlas-doc__footer > form:not(:has(.atlas-feedback)) {
     display: none;
   }
 

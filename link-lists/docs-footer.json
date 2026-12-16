@@ -13,10 +13,31 @@
     },
     {
       "title": {
+        "en": "About"
+      },
+      "type": "http_link",
+      "value": "/pages/about"
+    },
+    {
+      "title": {
         "en": "Contact"
       },
       "type": "http_link",
       "value": "/pages/contact"
+    },
+    {
+      "title": {
+        "en": "Privacy"
+      },
+      "type": "http_link",
+      "value": "/pages/privacy-policy"
+    },
+    {
+      "title": {
+        "en": "Terms"
+      },
+      "type": "http_link",
+      "value": "/pages/terms-of-service"
     }
   ]
 }

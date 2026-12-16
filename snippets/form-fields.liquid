@@ -104,7 +104,7 @@
           </select>
 
         {% when 'radio' %}
-          <div class="form-field__radio-group" role="radiogroup" aria-labelledby="{{ field.html_id }}-label"{% if field.required? %} aria-required="true"{% endif %}>
+          <fieldset class="form-field__radio-group" style="border:0;margin:0;padding:0;min-inline-size:0" role="radiogroup" aria-labelledby="{{ field.html_id }}-label"{% if field.required? %} aria-required="true"{% endif %}>
             {% for option in field.options %}
               <label class="form-field__radio-option">
                 <input
@@ -118,7 +118,7 @@
                 <span>{{ option.label | escape }}</span>
               </label>
             {% endfor %}
-          </div>
+          </fieldset>
 
         {% when 'checkbox' %}
           <label class="form-field__checkbox-label">
@@ -136,7 +136,7 @@
           </label>
 
         {% when 'checkbox_group' %}
-          <div class="form-field__checkbox-group" role="group" aria-labelledby="{{ field.html_id }}-label">
+          <fieldset class="form-field__checkbox-group" style="border:0;margin:0;padding:0;min-inline-size:0" role="group" aria-labelledby="{{ field.html_id }}-label">
             {% for option in field.options %}
               <label class="form-field__checkbox-option">
                 <input
@@ -149,7 +149,7 @@
                 <span>{{ option.label | escape }}</span>
               </label>
             {% endfor %}
-          </div>
+          </fieldset>
 
         {% when 'file' %}
           <input

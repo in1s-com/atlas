@@ -280,6 +280,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
+    overflow-wrap: anywhere; /* a long name in a heading wraps instead of widening the page */
     font-family: var(--atlas-font-heading);
     font-weight: var(--atlas-weight-bold);
     color: var(--atlas-text);
@@ -1396,6 +1397,15 @@
   @media (max-width: 639.98px) {
     .atlas-footer__text {
       flex-basis: 100%;
+    }
+
+    /* The two links wrap here, so the dot between them would close a line on its own. */
+    .atlas-footer__dot {
+      display: none;
+    }
+
+    .atlas-footer__built-link {
+      margin-inline-end: var(--atlas-space-md);
     }
   }
 

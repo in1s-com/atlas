@@ -37,7 +37,7 @@
     {%- endfor %}
   </select>
 {%- elsif field.type == 'radio' -%}
-  <div class="form-field__radio-group" role="radiogroup" aria-label="{{ field.label | escape }}"{{ described_by }}>
+  <fieldset class="form-field__radio-group" style="border:0;margin:0;padding:0;min-inline-size:0" role="radiogroup" aria-label="{{ field.label | escape }}"{{ described_by }}>
     {%- for option in field.options -%}
       {%- if offered -%}{%- unless offered contains option.value -%}{%- continue -%}{%- endunless -%}{%- endif %}
       <label class="form-field__radio-option">
@@ -45,7 +45,7 @@
         <span class="form-field__radio-label" data-places-label="{{ option.label | escape }}">{{ option.label | escape }}{% if option.full? %} ({{ full_label }}){% elsif option.remaining != nil %} ({{ 'forms.places.left' | t: count: option.remaining }}){% endif %}</span>
       </label>
     {%- endfor %}
-  </div>
+  </fieldset>
 {%- else -%}
   {%- assign kept_time = nil -%}
   {%- if field.scheduled? -%}

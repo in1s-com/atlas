@@ -430,7 +430,7 @@
     {%- capture atlas_doc_footer -%}
       {%- if atlas_doc_show_feedback -%}
         {%- assign atlas_doc_feedback_handle = section.settings.feedback_form | default: 'page-feedback' -%}
-        {%- form atlas_doc_feedback_handle, section-id: section.id, class: 'atlas-feedback__form' -%}
+        {%- form atlas_doc_feedback_handle, section-id: section.id -%}
           {%- unless form.captcha_required? -%}
             <div class="atlas-feedback" data-atlas-feedback data-handle="{{ atlas_doc_feedback_handle | escape }}">
               {%- if form.posted_successfully? -%}
