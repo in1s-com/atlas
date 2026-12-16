@@ -3,10 +3,16 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.9.1 - 2026-12-16
+
+- The notes of 1.9.0 are complete: the form groups are named, and what a site that already exists gets.
+
 ## 1.9.0 - 2026-12-16
 
 - A new site starts with a Privacy Policy and a Terms of Service page, each with starting text to replace, and the footer
-  menu links to About, Contact, Privacy and Terms. A site that already exists keeps its own pages and menus.
+  menu links to About, Contact, Privacy and Terms. A site that already exists gets the two pages with its next theme
+  update, published, so replace their text or remove them; its menus stay as they are.
+- Radio button and checkbox groups are fieldsets, so an AI agent in the browser is told what each group asks.
 - A long name in a heading wraps instead of widening the page on a phone.
 - The page vote shows no empty space when its form asks for a captcha.
 - On a phone the two links of the "built with" line wrap without a dot left at the end of the line.
