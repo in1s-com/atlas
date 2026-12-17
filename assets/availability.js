@@ -145,14 +145,16 @@
       return found;
     }
 
-    // Whoever does not do what is chosen cannot be chosen for it. The server refuses them too, and lists no times for them.
+    // Whoever does not do what is chosen cannot be chosen for it, and whoever does nothing never can. The server refuses them
+    // too, and lists no times for them.
     function closePeople() {
       const control = person && service && person.offers ? controlsOf(person)[0] : null;
       if (!control || control.tagName !== 'SELECT') return;
       const wantedService = answerOf(service);
       for (const option of Array.from(control.options)) {
         if (option.value === '' || option.value === 'any') continue;
-        const isClosed = Boolean(wantedService) && !(person.offers[option.value] ?? []).includes(Number(wantedService));
+        const does = person.offers[option.value] ?? [];
+        const isClosed = does.length === 0 || (Boolean(wantedService) && !does.includes(Number(wantedService)));
         if (isClosed && option.selected) {
           control.value = '';
           tell(control);

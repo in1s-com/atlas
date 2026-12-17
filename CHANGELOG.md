@@ -3,6 +3,12 @@
 Atlas follows [Semantic Versioning](https://semver.org). Each version is published from the in1s platform, where the
 theme is developed.
 
+## 1.9.2 - 2026-12-18
+
+- A booking form never offers somebody who does none of the services: they are greyed out before a service is
+  chosen too, as the server would refuse them.
+- Each style has a sketch in `previews/`: its home page as plain shapes, for choosing a look.
+
 ## 1.9.1 - 2026-12-16
 
 - The notes of 1.9.0 are complete: the form groups are named, and what a site that already exists gets.
